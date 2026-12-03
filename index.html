@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counterbuild</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Archivo+Black&family=Permanent+Marker&family=Sedgwick+Ave+Display&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a game-client screen — framed, glowing, quick to read in champ select
+   IDEA: the League client's item shop, re-skinned like a champion skin line
+   PICTURE: the featured top-pick item, big icon + why-list, above the build row
+   COLOUR and TYPE: official League palette by default; each skin swaps palette, title face and frame style
+   LAYOUT: header, mode tabs, three numbered step panels, feature panel, build + alternatives, insight */
+:root{color-scheme:dark;--hf:Cinzel,Georgia,serif;--hs:normal;--ht:none;
+--bg:#0A1428;--panel:rgba(17,28,46,.92);--panel2:#111C2E;--nav:#1A2636;--chip:#1A2636;--line:#2a3a52;
+--ink:#F0E6D2;--mut:#A3A9B6;--gold:#C79B3B;--gold2:#F0D58C;--acc:#5383E8;--onacc:#fff;--glow:rgba(199,155,59,.22);
+--frame:1px solid rgba(199,155,59,.55);--rad:6px;--tile:#0A1428;
+--body:radial-gradient(ellipse 80% 50% at 50% -5%,rgba(83,131,232,.28),transparent 70%),radial-gradient(ellipse 60% 50% at 100% 100%,rgba(199,155,59,.10),transparent 70%),#0A1428}
+:root[data-skin=popstars]{--hf:Montserrat,sans-serif;--hs:italic;--bg:#190c56;--panel:rgba(36,23,153,.55);--panel2:#20127e;--nav:#1d0f6a;--chip:rgba(36,23,153,.7);--line:#4130c4;
+--ink:#f4f1ff;--mut:#c4bdf2;--gold:#d01fef;--gold2:#3cedf7;--acc:#38adee;--onacc:#0b0630;--glow:rgba(208,31,239,.45);--frame:1px solid rgba(208,31,239,.7);--rad:16px;--tile:#190c56;
+--body:radial-gradient(ellipse 60% 50% at 100% 0,rgba(208,31,239,.35),transparent 70%),radial-gradient(ellipse 60% 60% at 0 100%,rgba(56,173,238,.25),transparent 70%),radial-gradient(circle at 50% 40%,#241799 0,#190c56 70%)}
+:root[data-skin=allout]{color-scheme:light;--hf:Montserrat,sans-serif;--hs:italic;--bg:#e5f3ee;--panel:rgba(255,255,255,.55);--panel2:#f3f8fb;--nav:rgba(255,255,255,.6);--chip:rgba(201,210,245,.6);--line:#b9bafa;
+--ink:#1c2040;--mut:#4d5478;--gold:#5559c9;--gold2:#3f6fb5;--acc:#5559c9;--onacc:#fff;--glow:rgba(185,186,250,.8);--frame:1.5px solid #b9bafa;--rad:18px;--tile:#e9ecfb;
+--body:linear-gradient(135deg,#e5f3ee 0,#c0f3f2 22%,#c9d2f5 48%,#b9bafa 72%,#a5c3e9 100%)}
+:root[data-skin=heartsteel]{--hf:"Archivo Black",sans-serif;--hs:italic;--ht:uppercase;--bg:#0d0d0f;--panel:rgba(24,25,28,.94);--panel2:#18191c;--nav:#2c2e33;--chip:#2c2e33;--line:#3a3d44;
+--ink:#f4f4f6;--mut:#c5cbd3;--gold:#f5e625;--gold2:#f4f4f6;--acc:#f5e625;--onacc:#0d0d0f;--glow:rgba(245,230,37,.18);--frame:1px solid #3a3d44;--rad:6px;--tile:#0d0d0f;
+--body:linear-gradient(115deg,transparent 0 62%,rgba(245,230,37,.06) 62% 64%,transparent 64%),radial-gradient(ellipse 70% 50% at 50% 0,#26272c,transparent 70%),#0d0d0f}
+:root[data-skin=truedamage]{--hf:"Archivo Black",sans-serif;--hs:italic;--ht:uppercase;--bg:#111217;--panel:rgba(25,26,33,.95);--panel2:#191a21;--nav:#1d1e27;--chip:#22232d;--line:#33343f;
+--ink:#f2f2f5;--mut:#a9abb8;--gold:#00e5ff;--gold2:#f2f2f5;--acc:#8c3bff;--onacc:#fff;--glow:rgba(232,37,56,.25);--frame:1px solid #33343f;--rad:2px;--tile:#111217;
+--body:linear-gradient(120deg,transparent 0 74%,rgba(232,37,56,.16) 74% 77%,transparent 77% 79%,rgba(232,37,56,.10) 79% 80%,transparent 80%),radial-gradient(rgba(242,242,245,.06) 1.2px,transparent 1.4px) 0 0/14px 14px,#111217}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--body);background-attachment:fixed;color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1320px;margin:auto;padding:0 max(3vw,14px)}
+/* header */
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:22px 0 18px}
+.crest{width:58px;height:58px;color:var(--gold)}
+.titles{text-align:center}
+h1{margin:0;font-family:var(--hf);font-style:var(--hs);text-transform:var(--ht);font-size:clamp(30px,4.6vw,52px);line-height:1;letter-spacing:.03em;
+background:linear-gradient(180deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 12px var(--glow))}
+:root[data-skin=popstars] h1{background-image:linear-gradient(90deg,#d01fef,#38adee 55%,#3cedf7)}
+:root[data-skin=allout] h1{background-image:linear-gradient(90deg,#5559c9,#3f6fb5 50%,#7f6fe0)}
+:root[data-skin=heartsteel] h1{background:none;color:#f5e625;filter:none;text-shadow:3px 3px 0 #2c2e33}
+:root[data-skin=truedamage] h1{font-family:"Permanent Marker",cursive;text-transform:uppercase;background:none;color:#f2f2f5;filter:none;text-shadow:4px 3px 0 #e82538}
+.tagline{margin:8px 0 0;color:var(--mut);font-size:15px;letter-spacing:.06em}
+:root[data-skin=heartsteel] .tagline,:root[data-skin=truedamage] .tagline{text-transform:uppercase;font-style:italic;font-weight:700;letter-spacing:.18em;font-size:13px}
+.orn{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:6px;color:var(--gold)}
+.orn i{height:1px;width:clamp(40px,12vw,160px);background:linear-gradient(90deg,transparent,var(--gold))}.orn i+svg+i{transform:scaleX(-1)}
+.theme{justify-self:end;position:relative;text-align:left}
+.theme small{display:block;color:var(--mut);font-size:13px;margin:0 0 4px 2px}
+#thBtn{display:flex;align-items:center;gap:10px;background:var(--nav);border:var(--frame);border-radius:calc(var(--rad) + 2px);padding:6px 14px 6px 8px;min-height:44px;font-weight:700;min-width:200px;box-shadow:0 0 14px var(--glow)}
+#thBtn::after{content:"";width:7px;height:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg) translateY(-2px);margin-left:auto}
+.ti{width:24px;height:24px;flex:none}
+.sw{display:flex;width:22px;height:22px;border-radius:50%;overflow:hidden;flex:none;border:1px solid rgba(128,128,128,.5)}.sw b{flex:1}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:220px;background:var(--panel2);border:var(--frame);border-radius:10px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:6px;padding:8px 10px;min-height:42px;text-align:left}
+.menu button:hover,.menu button[aria-selected=true]{background:var(--chip)}.menu button[aria-selected=true]{color:var(--gold);font-weight:700}
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:var(--frame);padding-left:12px}
+.tabs button{background:var(--nav);border:var(--frame);border-bottom:0;border-radius:var(--rad) var(--rad) 0 0;padding:10px 26px;min-height:46px;font-weight:700;color:var(--mut);font-family:var(--hf);font-style:var(--hs);text-transform:var(--ht);letter-spacing:.03em}
+.tabs button.on{color:var(--ink);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 40%,var(--nav)),var(--nav));box-shadow:inset 0 -3px 0 var(--gold)}
+:root[data-skin=heartsteel] .tabs button,:root[data-skin=truedamage] .tabs button{clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);border:0;padding:10px 34px}
+:root[data-skin=heartsteel] .tabs button.on{background:#f5e625;color:#0d0d0f;box-shadow:none}
+:root[data-skin=truedamage] .tabs button.on{background:#e82538;color:#fff;box-shadow:none}
+/* frame + panels */
+.frame{border:var(--frame);border-top:0;border-radius:0 0 calc(var(--rad) + 4px) calc(var(--rad) + 4px);padding:18px;background:color-mix(in srgb,var(--bg) 55%,transparent);margin-bottom:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:1100px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3>:last-child{grid-column:1/-1}}
+@media(max-width:720px){.grid3{grid-template-columns:minmax(0,1fr)}.frame{padding:12px}}
+.p{background:var(--panel);border:var(--frame);border-radius:var(--rad);padding:0 16px 16px;position:relative;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 8px 24px rgba(0,0,0,.25)}
+:root[data-skin=classic] .p{box-shadow:inset 0 0 0 3px rgba(10,20,40,.6),inset 0 0 0 4px rgba(199,155,59,.18),0 8px 24px rgba(0,0,0,.35)}
+:root[data-skin=popstars] .p{box-shadow:0 0 18px rgba(208,31,239,.35),inset 0 0 30px rgba(56,173,238,.08)}
+:root[data-skin=allout] .p{border:1.5px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(120deg,#a5c3e9,#b9bafa 40%,#c0f3f2 70%,#c9d2f5) border-box;backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(85,89,201,.15)}
+:root[data-skin=truedamage] .p{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+.ph{display:flex;align-items:center;gap:12px;margin:0 -16px 14px;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--hf);font-style:var(--hs);text-transform:var(--ht);font-size:19px;font-weight:700;color:var(--ink);letter-spacing:.02em}
+.ph small{display:block;font-family:"Source Sans 3",sans-serif;font-style:normal;text-transform:none;font-size:13px;color:var(--mut);font-weight:400;letter-spacing:0}
+.ph svg{width:22px;height:22px;color:var(--gold);flex:none}
+.num{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:"Source Sans 3",sans-serif;font-style:normal;font-weight:800;font-size:17px;background:radial-gradient(circle at 35% 30%,var(--gold2),var(--gold));color:var(--tile);box-shadow:0 0 10px var(--glow)}
+:root[data-skin=heartsteel] .num,:root[data-skin=truedamage] .num{border-radius:3px;transform:skewX(-12deg)}
+:root[data-skin=truedamage] .num{background:#f2f2f5;color:#111217}
+:root[data-skin=heartsteel] .ph.ban,:root[data-skin=truedamage] .ph.ban{background:linear-gradient(100deg,var(--bn) 0 58%,transparent 58.2%);border:0;color:var(--bnt)}
+:root[data-skin=heartsteel]{--bn:#f5e625;--bnt:#0d0d0f}:root[data-skin=truedamage]{--bn:#e82538;--bnt:#fff}
+:root[data-skin=heartsteel] .ph.ban svg,:root[data-skin=truedamage] .ph.ban svg{color:currentColor}
+:root[data-skin=popstars] .ph.ban{background:linear-gradient(90deg,rgba(208,31,239,.35),transparent 70%)}
+:root[data-skin=allout] .ph.ban{background:linear-gradient(90deg,rgba(185,186,250,.7),transparent 70%)}
+:root[data-skin=classic] .ph.ban{background:linear-gradient(90deg,rgba(83,131,232,.18),transparent 70%)}
+.mut{color:var(--mut);font-size:14px}
+/* icons */
+.ic{position:relative;display:inline-grid;place-items:center;flex:none;overflow:hidden;background:var(--tile);border:2px solid var(--gold);border-radius:var(--rad);color:var(--ink)}
+.ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ic em{font-style:normal;font-weight:800;font-size:.34em;letter-spacing:.02em;text-align:center;padding:2px;line-height:1.05}
+.ic.round{border-radius:50%}
+.port{width:96px;height:96px;font-size:56px;box-shadow:0 0 18px var(--glow)}
+/* champion panel */
+.champ{display:flex;gap:14px;align-items:center}
+.pick{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--nav);border:1px solid var(--line);border-radius:var(--rad);padding:10px 14px;min-height:52px;font-size:20px;font-weight:700;text-align:left}
+.pick::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg) translateY(-2px);flex:none}
+.pick.vs::before{content:"vs.";color:var(--mut);font-weight:400;margin-right:-2px}
+.pick span{flex:1}
+.pop{position:fixed;z-index:100;display:flex;flex-direction:column;background:var(--panel2);border:var(--frame);border-radius:10px;padding:8px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.pop input{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pop .lst{max-height:320px;overflow:auto;margin-top:6px;flex:1;min-height:0}
+.pop .lst button{display:flex;gap:10px;align-items:center;width:100%;background:none;border:0;border-radius:6px;padding:6px 8px;min-height:46px;text-align:left}
+.pop .lst button:hover,.pop .lst button:focus-visible{background:var(--chip)}
+.pop .lst .ic{width:34px;height:34px;font-size:24px}
+.lbl{font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13.5px;min-height:34px;display:inline-flex;align-items:center;gap:6px}
+.chip:hover:not(:disabled){border-color:var(--acc)}
+.chip.on{background:color-mix(in srgb,var(--acc) 28%,var(--chip));border-color:var(--acc);color:var(--ink);font-weight:700;box-shadow:0 0 10px var(--glow)}
+.chip.on::before{content:"✓";color:var(--acc);font-weight:800}
+:root[data-skin=heartsteel] .chip.on::before{color:#f5e625}
+.chip:disabled{opacity:.5;cursor:default}
+.chip.auto{border-style:dashed}
+.tip{border-left:3px solid var(--acc);padding:8px 12px;background:var(--chip);border-radius:0 8px 8px 0;font-size:14px;margin:10px 0 0}
+.tip button{margin-top:8px;background:var(--acc);color:var(--onacc);border:0;border-radius:6px;padding:7px 12px;min-height:38px;font-weight:700}
+/* runes */
+.trees{display:flex;gap:6px;flex-wrap:wrap}
+.rb{background:none;border:0;padding:0;border-radius:50%;display:inline-grid;opacity:.5;transition:opacity .15s,transform .15s}
+.rb:hover{opacity:.85}.rb.on{opacity:1}
+.rb .ic{border-color:var(--line)}.rb.on .ic{border-color:var(--gold);box-shadow:0 0 12px var(--glow)}
+.rb.tr .ic{width:34px;height:34px;font-size:30px}
+.rb.ks .ic{width:46px;height:46px;font-size:36px}
+.rb.mn .ic{width:34px;height:34px;font-size:30px}
+.rrow{margin:8px 0}
+.chip.rc{font-size:13px;padding:4px 11px;min-height:32px}
+.chip.ks{font-size:14px;font-weight:700;min-height:38px;padding:6px 14px}
+.chip.tree{border-radius:var(--rad);font-weight:700}
+.chip.tree.on::before{content:none}
+.rsep{height:1px;background:var(--line);margin:12px 0}
+.rcap{font-size:13px;color:var(--mut);margin-top:8px}
+.rcap b{color:var(--ink);font-weight:600}
+/* enemies */
+.foes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.foe{position:relative;background:none;border:0;padding:0}
+.foe .ic{width:46px;height:46px;font-size:34px;border-color:var(--line)}
+.foe.lane .ic{border-color:var(--gold);width:56px;height:56px;font-size:40px}
+.foe .x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);font-size:13px;line-height:20px;display:none}
+.foe:hover .x,.foe:focus-within .x{display:block}
+.foe .lt{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-size:10px;font-weight:800;background:var(--gold);color:var(--tile);border-radius:4px;padding:0 5px;text-transform:uppercase}
+.foe-add{width:46px;height:46px;border-radius:var(--rad);border:1px dashed var(--line);background:none;color:var(--mut);font-size:22px}
+/* feature */
+.feat{display:grid;grid-template-columns:auto minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;padding-top:4px}
+.feat .big{width:132px;height:132px;font-size:80px;box-shadow:0 0 30px var(--glow)}
+.feat h2{margin:0 0 8px;font-family:var(--hf);font-style:var(--hs);font-size:28px;line-height:1.1}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pill{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600}
+.badge{display:inline-block;font-size:12px;font-weight:700;border:1px solid var(--gold);color:var(--gold);border-radius:4px;padding:1px 6px;margin-left:10px;vertical-align:middle;font-family:"Source Sans 3",sans-serif;font-style:normal}
+.cost{color:var(--gold);font-weight:700;white-space:nowrap}
+.why{border-left:1px solid var(--line);padding-left:24px}
+.why h3{margin:0 0 8px;font-family:var(--hf);font-style:var(--hs);text-transform:var(--ht);font-size:18px;color:var(--gold)}
+.why ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.why li{display:flex;gap:10px;font-size:15px}
+.why li::before{content:"✓";color:var(--acc);font-weight:800}
+:root[data-skin=truedamage] .why li::before{color:#e82538}
+@media(max-width:900px){.why{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
+@media(max-width:520px){.feat .big{width:96px;height:96px}}
+/* build rows */
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:980px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.tiles{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.tl{background:none;border:0;padding:0;width:78px;display:grid;justify-items:center;gap:4px;text-align:center}
+.tl .ic{width:62px;height:62px;font-size:44px;border-color:var(--line);transition:transform .15s,box-shadow .15s}
+.tl:hover .ic{transform:translateY(-2px)}
+.tl.on .ic{border-color:var(--gold);box-shadow:0 0 16px var(--glow)}
+.tl b{font-size:12px;font-weight:600;line-height:1.15;color:var(--ink)}
+.tl i{font-style:normal;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:0 6px}
+.fullbtn{margin-left:auto;align-self:center;background:transparent;border:2px solid var(--gold);color:var(--ink);border-radius:999px;padding:8px 18px;min-height:44px;font-weight:800;font-family:var(--hf);font-style:var(--hs);text-transform:var(--ht);box-shadow:0 0 12px var(--glow)}
+/* insight */
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:10em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--acc),var(--gold))}
+.bar span:last-child{color:var(--mut);font-size:13px;text-align:right}
+.ins{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+@media(max-width:800px){.ins{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:8em minmax(0,1fr) auto}}
+/* full list */
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.row .ic{width:48px;height:48px;font-size:34px;border-color:var(--line)}
+.row h4{margin:0;font-size:16px}
+.row .mut{font-size:13px}
+.empty{color:var(--mut);padding:30px 8px;text-align:center}
+.foot{color:var(--mut);font-size:12.5px;padding:0 0 28px;max-width:80ch}
+@media(max-width:720px){.top{grid-template-columns:minmax(0,1fr) auto}.crest{display:none}.titles{text-align:left}.orn{display:none}#thBtn{min-width:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* rune selects */
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.rs{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.rs.ks{grid-column:span 1}
+.rs select{appearance:none;-webkit-appearance:none;width:100%;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--nav) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;border:1px solid var(--line);border-radius:var(--rad);padding:9px 34px 9px 12px;min-height:44px}
+.rs.ks select{border-color:var(--gold);box-shadow:0 0 10px var(--glow);font-size:16px}
+.rs select option,.rs select optgroup{background:var(--panel2);color:var(--ink)}
+/* picture slots: shown only once a real picture loads */
+.ic:not(.ok){display:none}
+.foes{gap:6px}
+.foe{display:inline-flex;align-items:center;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:0 2px 0 4px}
+.foe.lane{border-color:var(--gold);box-shadow:0 0 10px var(--glow)}
+.foe .fn{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:4px 6px;min-height:36px;font-size:14px;font-weight:600}
+.foe .fn .ic{width:26px;height:26px;font-size:18px;border-width:1px;border-radius:50%}
+.foe .lt{position:static;transform:none;font-size:10px}
+.foe .x{position:static;display:inline-block;width:28px;height:28px;border:0;background:none;color:var(--mut);font-size:16px;line-height:1;border-radius:50%}
+.foe .x:hover{background:var(--panel2);color:var(--ink)}
+.foe-add{width:auto;height:auto;min-height:36px;padding:4px 14px;border-radius:999px;font-size:14px;font-weight:600}
+.feat{display:flex;flex-wrap:wrap;gap:24px;align-items:center}
+.feat>div:first-of-type{flex:1.2 1 280px}.feat .why{flex:1 1 260px}
+.tl{width:104px;background:var(--chip);border:1px solid var(--line);border-radius:var(--rad);padding:10px 6px 8px;min-height:84px;align-content:start}
+.tl.on{border-color:var(--gold);box-shadow:0 0 14px var(--glow)}
+.tl:hover{border-color:var(--acc)}
+.tl b{font-size:13px}
+.row{display:flex}.row>div{flex:1}
+/* position + rune status */
+.chip.pos .mn{font-size:10.5px;font-weight:800;text-transform:uppercase;color:var(--gold);letter-spacing:.04em}
+.chip.on .mn{color:inherit;opacity:.85}
+.chip.pos.rare{opacity:.6}.chip.pos.rare.on{opacity:1}
+.rstat{font-size:12.5px;color:var(--mut);margin:-4px 0 12px}
+.lnk{background:none;border:0;padding:0 0 0 6px;color:var(--acc);font-weight:700;text-decoration:underline;font-size:12.5px;min-height:24px}
+/* recommended runes */
+.seg{display:flex;background:var(--nav);border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:14px}
+.seg button{flex:1;background:none;border:0;border-radius:999px;padding:6px 10px;min-height:36px;font-weight:700;font-size:14px;color:var(--mut)}
+.seg button.on{background:var(--acc);color:var(--onacc);box-shadow:0 0 10px var(--glow)}
+:root[data-skin=heartsteel] .seg,:root[data-skin=truedamage] .seg{border-radius:4px}:root[data-skin=heartsteel] .seg button,:root[data-skin=truedamage] .seg button{border-radius:3px}
+.recp small{display:block;font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.rk{border:1px solid var(--gold);border-radius:var(--rad);padding:8px 12px;box-shadow:0 0 12px var(--glow);margin-bottom:12px}
+.rk b{font-size:20px;font-family:var(--hf);font-style:var(--hs);color:var(--gold2)}
+.rt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rt ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
+.rt li{background:var(--chip);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:14px;font-weight:600}
+.rwhy{margin:12px 0;font-size:14px}
+.usebtn{width:100%;background:var(--acc);color:var(--onacc);border:0;border-radius:var(--rad);padding:10px;min-height:44px;font-weight:800;box-shadow:0 0 12px var(--glow)}
+/* ---- mockup pass ---- */
+:root[data-skin=allout]{color-scheme:dark;--bg:#231d5e;--panel:rgba(201,210,245,.10);--panel2:#2c2575;--nav:rgba(185,186,250,.16);--chip:rgba(201,210,245,.12);--line:rgba(201,210,245,.32);
+--ink:#e5f3ee;--mut:#c9d2f5;--gold:#c0f3f2;--gold2:#e5f3ee;--acc:#b9bafa;--onacc:#231d5e;--glow:rgba(192,243,242,.35);--tile:#2a2370;--frame:1.5px solid rgba(185,186,250,.55);
+--bn:linear-gradient(90deg,#e5f3ee,#c9d2f5 50%,#b9bafa);--bnt:#231d5e;
+--body:radial-gradient(ellipse 50% 40% at 85% 0,rgba(192,243,242,.30),transparent 70%),radial-gradient(ellipse 50% 50% at 0 100%,rgba(185,186,250,.35),transparent 70%),linear-gradient(160deg,#2b2472,#3a2f88 45%,#221b5a)}
+:root[data-skin=allout] h1{background-image:linear-gradient(100deg,#e5f3ee,#c0f3f2 30%,#a5c3e9 55%,#c9d2f5 75%,#b9bafa)}
+:root[data-skin=allout] .p{background:linear-gradient(rgba(60,50,140,.55),rgba(43,36,114,.55)) padding-box,linear-gradient(120deg,#c0f3f2,#b9bafa 40%,#a5c3e9 70%,#e5f3ee) border-box;box-shadow:0 0 22px rgba(185,186,250,.25)}
+:root[data-skin=allout] .num{background:linear-gradient(135deg,#e5f3ee,#b9bafa);color:#231d5e}
+body{position:relative}
+.deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.deco i{position:absolute;display:block}
+.wrap{position:relative;z-index:1}
+.kicker{display:none;margin-top:6px;font-family:Montserrat,sans-serif;font-weight:700;font-style:italic;text-transform:uppercase;letter-spacing:.45em;font-size:clamp(12px,1.4vw,16px);color:var(--ink)}
+.ecg{display:none;width:min(300px,60vw);height:18px;margin:4px auto 0;color:#f5e625}
+/* header text */
+:root[data-skin=classic] .kicker{display:block;font-family:Cinzel,serif;font-style:normal;color:var(--mut);letter-spacing:.35em}
+:root[data-skin=popstars] .kicker,:root[data-skin=allout] .kicker,:root[data-skin=heartsteel] .kicker,:root[data-skin=truedamage] .kicker{display:block}
+:root[data-skin=popstars] .kicker{color:#f4f1ff;text-shadow:0 0 12px #d01fef}
+:root[data-skin=heartsteel] .ecg{display:block}
+:root[data-skin=heartsteel] .kicker,:root[data-skin=truedamage] .kicker{font-family:"Archivo Black",sans-serif;letter-spacing:.4em}
+:root[data-skin=popstars] .tagline,:root[data-skin=allout] .tagline{font-style:italic}
+/* tabs */
+.tabs button{display:inline-flex;align-items:center;gap:10px}
+.tabs svg{width:20px;height:20px;flex:none}
+:root[data-skin=classic] .tabs button.on{background:linear-gradient(180deg,#1d4f8f,#14335d);color:#F0E6D2;box-shadow:inset 0 2px 0 #C79B3B,0 -4px 18px rgba(83,131,232,.35)}
+:root[data-skin=popstars] .tabs button.on{background:linear-gradient(90deg,#d01fef,#8a2be2);color:#fff;box-shadow:0 0 18px rgba(208,31,239,.6)}
+:root[data-skin=allout] .tabs button.on{background:linear-gradient(90deg,#e5f3ee,#c9d2f5,#b9bafa);color:#231d5e;box-shadow:0 0 18px rgba(192,243,242,.5)}
+:root[data-skin=allout] .tabs button{clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);border:0;padding:10px 34px}
+/* panel headers: banner fits its text */
+.ph{flex-wrap:wrap;row-gap:4px}
+.ph .bt{display:inline-flex;align-items:center;gap:12px}
+.ph small{flex-basis:100%;padding-left:44px}
+:root[data-skin=classic] .ph{border-bottom:0;background:linear-gradient(90deg,rgba(83,131,232,.16),transparent 75%) top/100% 100% no-repeat,linear-gradient(90deg,transparent,#C79B3B 30%,#C79B3B 70%,transparent) bottom/100% 1px no-repeat}
+:root[data-skin=popstars] .ph{border-bottom:0;background:linear-gradient(90deg,rgba(208,31,239,.30),transparent 75%) top/100% 100% no-repeat,linear-gradient(90deg,#d01fef,#38adee 60%,transparent) bottom/100% 1px no-repeat}
+:root[data-skin=allout] .ph.ban,:root[data-skin=heartsteel] .ph.ban,:root[data-skin=truedamage] .ph.ban{background:none;padding:12px 16px 12px 0;margin-left:0;border-bottom:1px solid var(--line)}
+:root[data-skin=allout] .ph .bt,:root[data-skin=heartsteel] .ph .bt,:root[data-skin=truedamage] .ph .bt{background:var(--bn);color:var(--bnt);padding:7px 34px 7px 16px;clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,0 100%);margin-left:-1px}
+:root[data-skin=allout] .ph .bt{border-radius:var(--rad) 0 0 0}
+:root[data-skin=allout] .ph small,:root[data-skin=heartsteel] .ph small,:root[data-skin=truedamage] .ph small{padding-left:16px}
+:root[data-skin=heartsteel] .ph .bt .num,:root[data-skin=truedamage] .ph .bt .num{background:var(--bnt);color:var(--bn)}
+:root[data-skin=truedamage] .ph .bt .num{background:#111217;color:#f2f2f5}
+.ph .bt svg{color:currentColor}
+/* panels */
+:root[data-skin=classic] .p{border-color:rgba(199,155,59,.7)}
+:root[data-skin=classic] .p::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,#F0D58C 0 14px,transparent 14px) top left/28px 28px no-repeat,linear-gradient(225deg,#F0D58C 0 14px,transparent 14px) top right/28px 28px no-repeat;opacity:.0}
+:root[data-skin=popstars] .p{border-color:rgba(208,31,239,.85)}
+:root[data-skin=heartsteel] .p{border-color:#3d4047;box-shadow:0 0 0 1px rgba(245,230,37,.12),0 10px 28px rgba(0,0,0,.5)}
+:root[data-skin=heartsteel] .tl.on .ic,:root[data-skin=heartsteel] .feat .big{box-shadow:0 0 18px rgba(245,230,37,.45)}
+:root[data-skin=truedamage] .num{background:#f2f2f5}
+:root[data-skin=truedamage] .tl i,:root[data-skin=heartsteel] .tl i{border-radius:3px;transform:skewX(-10deg)}
+.fullbtn{display:inline-flex;align-items:center;gap:8px}
+:root[data-skin=classic] .fullbtn{background:linear-gradient(180deg,#2a2210,#14110a);border-color:#C79B3B;color:#F0D58C;font-family:Cinzel,serif}
+:root[data-skin=popstars] .fullbtn{border-color:#d01fef;background:rgba(208,31,239,.15)}
+:root[data-skin=allout] .fullbtn{background:linear-gradient(90deg,#e5f3ee,#c9d2f5,#b9bafa);color:#231d5e;border:0}
+:root[data-skin=heartsteel] .fullbtn{border-radius:4px;background:#f5e625;color:#0d0d0f;border:0;transform:skewX(-8deg)}
+:root[data-skin=truedamage] .fullbtn{border-radius:2px;border-color:#00e5ff;transform:skewX(-8deg)}
+/* background decorations */
+:root[data-skin=classic] .d1{inset:0;background:radial-gradient(ellipse 40% 60% at 0 50%,rgba(83,131,232,.10),transparent 70%),radial-gradient(ellipse 40% 60% at 100% 50%,rgba(83,131,232,.10),transparent 70%)}
+:root[data-skin=classic] .d2{left:50%;top:0;width:900px;height:260px;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 0,rgba(199,155,59,.14),transparent 65%)}
+:root[data-skin=popstars] .d1{top:-60px;right:-80px;width:520px;height:520px;background:conic-gradient(from 200deg,transparent,rgba(208,31,239,.35),transparent 30%);filter:blur(30px)}
+:root[data-skin=popstars] .d2{left:-120px;top:120px;width:700px;height:40px;background:linear-gradient(90deg,transparent,#d01fef,#3cedf7,transparent);transform:rotate(-18deg);filter:blur(6px);opacity:.55}
+:root[data-skin=popstars] .d3{inset:0;background:radial-gradient(rgba(60,237,247,.55) 1px,transparent 1.5px) 0 0/90px 90px,radial-gradient(rgba(208,31,239,.5) 1px,transparent 1.5px) 45px 45px/90px 90px;opacity:.35}
+:root[data-skin=allout] .d1{top:-40px;left:-40px;width:340px;height:300px;background:linear-gradient(135deg,rgba(229,243,238,.55),rgba(185,186,250,.25) 50%,rgba(192,243,242,.45));clip-path:polygon(0 0,70% 0,40% 40%,85% 30%,20% 100%,30% 45%,0 60%);filter:blur(1px)}
+:root[data-skin=allout] .d2{bottom:-30px;right:-30px;width:380px;height:320px;background:linear-gradient(315deg,rgba(229,243,238,.55),rgba(165,195,233,.3) 50%,rgba(201,210,245,.5));clip-path:polygon(100% 100%,30% 100%,60% 60%,15% 70%,80% 0,70% 55%,100% 40%)}
+:root[data-skin=allout] .d3{bottom:0;left:0;width:260px;height:180px;background:repeating-linear-gradient(90deg,rgba(201,210,245,.35) 0 10px,transparent 10px 16px);-webkit-mask:linear-gradient(0deg,#000,transparent);mask:linear-gradient(0deg,#000,transparent);clip-path:polygon(0 100%,0 60%,10% 40%,20% 70%,30% 20%,40% 55%,50% 35%,60% 75%,70% 45%,80% 65%,90% 30%,100% 60%,100% 100%)}
+:root[data-skin=heartsteel] .d1{bottom:0;left:0;width:240px;height:160px;background:repeating-linear-gradient(90deg,rgba(245,230,37,.5) 0 8px,transparent 8px 13px);clip-path:polygon(0 100%,0 55%,8% 30%,16% 65%,24% 10%,32% 50%,40% 25%,48% 70%,56% 40%,64% 60%,72% 20%,80% 55%,88% 35%,100% 65%,100% 100%);opacity:.45}
+:root[data-skin=heartsteel] .d2{top:0;left:0;right:0;height:8px;background:repeating-linear-gradient(135deg,#f5e625 0 14px,#0d0d0f 14px 28px)}
+:root[data-skin=heartsteel] .d3{top:30px;right:-60px;width:260px;height:260px;border-radius:50%;background:repeating-radial-gradient(circle,#18191c 0 3px,#0d0d0f 3px 6px);box-shadow:0 0 0 1px #2c2e33;opacity:.7}
+:root[data-skin=truedamage] .d1{top:-40px;left:-60px;width:420px;height:220px;background:#e82538;clip-path:polygon(0 30%,100% 0,92% 22%,0 60%);opacity:.75}
+:root[data-skin=truedamage] .d2{bottom:40px;right:-40px;width:520px;height:160px;background:#e82538;clip-path:polygon(0 70%,100% 20%,100% 45%,6% 90%);opacity:.6}
+:root[data-skin=truedamage] .d3{top:0;right:0;width:360px;height:360px;background:radial-gradient(#e82538 1.6px,transparent 2px) 0 0/12px 12px;-webkit-mask:radial-gradient(circle at 100% 0,#000,transparent 70%);mask:radial-gradient(circle at 100% 0,#000,transparent 70%);opacity:.55}
+/* ---- Heartsteel v2: neon cyan + hot pink on midnight, per mockup ---- */
+:root[data-skin=heartsteel]{--hf:Montserrat,sans-serif;--hs:italic;--ht:uppercase;--bg:#0a0c16;--panel:rgba(16,19,33,.92);--panel2:#141729;--nav:#161a2e;--chip:rgba(32,38,64,.7);--line:#2a3150;
+--ink:#f1f4ff;--mut:#aab3cf;--gold:#2ee8e0;--gold2:#f1f4ff;--acc:#ff3e9e;--onacc:#fff;--glow:rgba(46,232,224,.35);--frame:1px solid rgba(46,232,224,.55);--rad:12px;--tile:#0a0c16;--bn:linear-gradient(90deg,#ff3e9e,#c2187a);--bnt:#fff;
+--body:radial-gradient(ellipse 45% 40% at 8% 10%,rgba(255,62,158,.22),transparent 70%),radial-gradient(ellipse 50% 45% at 95% 15%,rgba(46,232,224,.18),transparent 70%),radial-gradient(ellipse 60% 50% at 50% 110%,rgba(255,62,158,.14),transparent 70%),#0a0c16}
+:root[data-skin=heartsteel] h1{font-family:"Sedgwick Ave Display","Permanent Marker",cursive;text-transform:none;font-style:normal;background:linear-gradient(90deg,#2ee8e0,#7ff7f2 60%,#2ee8e0);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px rgba(46,232,224,.55)) drop-shadow(3px 3px 0 rgba(255,62,158,.6));font-size:clamp(36px,5.4vw,62px)}
+:root[data-skin=heartsteel] h1::after{content:"♥";-webkit-text-fill-color:#ff3e9e;color:#ff3e9e;margin-left:6px;font-family:sans-serif;font-size:.8em;filter:drop-shadow(0 0 8px rgba(255,62,158,.8))}
+:root[data-skin=heartsteel] .kicker{color:#f1f4ff;font-family:Montserrat,sans-serif;font-weight:800}
+:root[data-skin=heartsteel] .ecg{color:#ff3e9e;filter:drop-shadow(0 0 6px rgba(255,62,158,.8))}
+:root[data-skin=heartsteel] .tagline{color:#d7dcf0;text-transform:none;letter-spacing:.02em;font-size:14px}
+:root[data-skin=heartsteel] .crest{color:#ff3e9e}
+:root[data-skin=heartsteel] .orn{color:#f5e625}
+:root[data-skin=heartsteel] .tabs{border-bottom-color:rgba(46,232,224,.55)}
+:root[data-skin=heartsteel] .tabs button{clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);background:#161a2e;color:#aab3cf}
+:root[data-skin=heartsteel] .tabs button.on{background:linear-gradient(90deg,#2ee8e0,#1fb7c9);color:#0a0c16;box-shadow:inset 0 -3px 0 #ff3e9e}
+:root[data-skin=heartsteel] .frame{border-color:rgba(46,232,224,.55);box-shadow:0 0 24px rgba(46,232,224,.12)}
+:root[data-skin=heartsteel] .p{border:1px solid rgba(46,232,224,.5);box-shadow:0 0 16px rgba(46,232,224,.18),inset 0 0 24px rgba(255,62,158,.05)}
+:root[data-skin=heartsteel] .num{border-radius:50%;transform:none;background:#2ee8e0;color:#0a0c16;box-shadow:0 0 10px rgba(46,232,224,.7)}
+:root[data-skin=heartsteel] .ph.ban{border-bottom:1px solid #2a3150}
+:root[data-skin=heartsteel] .grid3 .ph .bt{background:none;color:#f1f4ff;clip-path:none;padding:7px 16px;text-transform:none;font-style:normal}
+:root[data-skin=heartsteel] .grid3 .ph .bt .num{background:#2ee8e0;color:#0a0c16}
+:root[data-skin=heartsteel] .ph .bt{background:linear-gradient(90deg,#ff3e9e,#c2187a);color:#fff}
+:root[data-skin=heartsteel] .ph .bt svg{color:#fff}
+:root[data-skin=heartsteel] .why h3{color:#ff3e9e}
+:root[data-skin=heartsteel] .why li::before{color:#2ee8e0}
+:root[data-skin=heartsteel] .chip.on{background:rgba(255,62,158,.18);border-color:#ff3e9e;box-shadow:0 0 10px rgba(255,62,158,.4)}
+:root[data-skin=heartsteel] .chip.on::before{color:#ff3e9e}
+:root[data-skin=heartsteel] .why span b,:root[data-skin=heartsteel] .pill.cost,:root[data-skin=heartsteel] .cost{color:#2ee8e0}
+:root[data-skin=heartsteel] .tl i{color:#2ee8e0}
+:root[data-skin=heartsteel] .tl.on{border-color:#2ee8e0;box-shadow:0 0 14px rgba(46,232,224,.45)}
+:root[data-skin=heartsteel] .badge{border-color:#ff3e9e;color:#ff3e9e}
+:root[data-skin=heartsteel] .foe.lane{border-color:#2ee8e0}
+:root[data-skin=heartsteel] .foe .lt{background:#2ee8e0;color:#0a0c16}
+:root[data-skin=heartsteel] .rs.ks select{border-color:#2ee8e0}
+:root[data-skin=heartsteel] .seg button.on,:root[data-skin=heartsteel] .usebtn{background:linear-gradient(90deg,#2ee8e0,#1fb7c9);color:#0a0c16}
+:root[data-skin=heartsteel] .rk{border-color:#2ee8e0}:root[data-skin=heartsteel] .rk b{color:#2ee8e0}
+:root[data-skin=heartsteel] .fullbtn{background:transparent;border:2px solid #ff3e9e;color:#fff;border-radius:999px;transform:none;box-shadow:0 0 14px rgba(255,62,158,.5)}
+:root[data-skin=heartsteel] .bar i{background:linear-gradient(90deg,#2ee8e0,#ff3e9e)}
+:root[data-skin=heartsteel] .tip{border-left-color:#2ee8e0}
+:root[data-skin=heartsteel] #thBtn{border:1.5px solid #ff3e9e;box-shadow:0 0 14px rgba(255,62,158,.45)}
+:root[data-skin=heartsteel] .d2{display:none}
+:root[data-skin=heartsteel] .d1{bottom:0;left:0;width:240px;height:170px;background:repeating-linear-gradient(90deg,rgba(46,232,224,.55) 0 8px,transparent 8px 13px);clip-path:polygon(0 100%,0 55%,8% 30%,16% 65%,24% 10%,32% 50%,40% 25%,48% 70%,56% 40%,64% 60%,72% 20%,80% 55%,88% 35%,100% 65%,100% 100%);opacity:.5}
+:root[data-skin=heartsteel] .d3{top:40px;right:-70px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#ff3e9e 0 18px,#0a0c16 19px 30px,transparent 31px),repeating-radial-gradient(circle,#191c2e 0 3px,#0d0f1c 3px 6px);box-shadow:0 0 0 1px #2a3150,0 0 30px rgba(255,62,158,.2);opacity:.8}
+/* ---- K/DA Popstars v2: plum, mauve glass, orchid pink, per mockup ---- */
+:root[data-skin=popstars]{--hf:Montserrat,sans-serif;--hs:italic;--ht:none;--bg:#1b0e2c;--panel:rgba(78,44,102,.50);--panel2:#2c1842;--nav:rgba(70,38,96,.65);--chip:rgba(96,58,124,.45);--line:rgba(240,150,220,.30);
+--ink:#fcf0ff;--mut:#d8c3e8;--gold:#f58bd6;--gold2:#ffffff;--acc:#e45fcf;--onacc:#fff;--glow:rgba(245,139,214,.40);--frame:1px solid rgba(245,139,214,.45);--rad:18px;--tile:#24123a;
+--body:radial-gradient(ellipse 45% 35% at 10% 0,rgba(245,139,214,.30),transparent 70%),radial-gradient(ellipse 45% 40% at 100% 20%,rgba(190,120,255,.22),transparent 70%),radial-gradient(ellipse 60% 40% at 50% 105%,rgba(245,139,214,.22),transparent 70%),linear-gradient(170deg,#2a1442,#1b0e2c 55%,#170b26)}
+:root[data-skin=popstars] h1{background-image:linear-gradient(100deg,#ffffff 10%,#f7c6ec 35%,#f58bd6 55%,#c9a6ff 80%,#ffffff);filter:drop-shadow(0 0 14px rgba(245,139,214,.55))}
+:root[data-skin=popstars] .kicker{color:#fcf0ff;text-shadow:0 0 10px rgba(245,139,214,.7)}
+:root[data-skin=popstars] .tagline{color:#e6d4f0}
+:root[data-skin=popstars] .crest,:root[data-skin=popstars] .orn{color:#f58bd6}
+:root[data-skin=popstars] #thBtn{border:1.5px solid #f58bd6;box-shadow:0 0 16px rgba(245,139,214,.45)}
+:root[data-skin=popstars] .tabs{border-bottom-color:rgba(245,139,214,.45)}
+:root[data-skin=popstars] .tabs button{background:rgba(70,38,96,.6);border-color:rgba(245,139,214,.35);border-radius:16px 16px 0 0}
+:root[data-skin=popstars] .tabs button.on{background:linear-gradient(90deg,#f58bd6,#d062d8);color:#fff;box-shadow:0 0 18px rgba(245,139,214,.55)}
+:root[data-skin=popstars] .frame{border-color:rgba(245,139,214,.40);background:rgba(36,18,58,.35);box-shadow:0 0 30px rgba(245,139,214,.10)}
+:root[data-skin=popstars] .p{border:1px solid rgba(245,139,214,.45);background:linear-gradient(180deg,rgba(92,54,120,.55),rgba(60,32,86,.55));backdrop-filter:blur(8px);box-shadow:0 0 18px rgba(245,139,214,.18),inset 0 1px 0 rgba(255,255,255,.08)}
+:root[data-skin=popstars] .ph{background:linear-gradient(90deg,rgba(245,139,214,.28),rgba(245,139,214,.06) 70%) top/100% 100% no-repeat,linear-gradient(90deg,rgba(245,139,214,.7),transparent 80%) bottom/100% 1px no-repeat;color:#fff}
+:root[data-skin=popstars] .ph svg{color:#f58bd6}
+:root[data-skin=popstars] .num{background:#fff;color:#2a1442;box-shadow:0 0 12px rgba(255,255,255,.45)}
+:root[data-skin=popstars] .chip{background:rgba(96,58,124,.35);border-color:rgba(240,150,220,.35)}
+:root[data-skin=popstars] .chip.on{background:linear-gradient(90deg,#f58bd6,#d062d8);border-color:#f58bd6;color:#fff;box-shadow:0 0 12px rgba(245,139,214,.5)}
+:root[data-skin=popstars] .chip.on::before{color:#fff}
+:root[data-skin=popstars] .why h3,:root[data-skin=popstars] .sub{color:#f58bd6}
+:root[data-skin=popstars] .why li::before,:root[data-skin=popstars] .why span b{color:#f58bd6}
+:root[data-skin=popstars] .pill.cost,:root[data-skin=popstars] .cost{color:#f7c6ec}
+:root[data-skin=popstars] .tl{background:rgba(96,58,124,.35);border-color:rgba(240,150,220,.35);border-radius:14px}
+:root[data-skin=popstars] .tl i{color:#fff;border-color:rgba(240,150,220,.5)}
+:root[data-skin=popstars] .tl.on{border-color:#f58bd6;box-shadow:0 0 16px rgba(245,139,214,.55);background:rgba(245,139,214,.16)}
+:root[data-skin=popstars] .tl.on i{background:linear-gradient(90deg,#f58bd6,#d062d8);border-color:transparent}
+:root[data-skin=popstars] .badge{border-color:#f58bd6;color:#f58bd6}
+:root[data-skin=popstars] .foe.lane{border-color:#f58bd6}:root[data-skin=popstars] .foe .lt{background:#f58bd6;color:#2a1442}
+:root[data-skin=popstars] .rs select{background-color:rgba(70,38,96,.6)}
+:root[data-skin=popstars] .rs.ks select{border-color:#f58bd6}
+:root[data-skin=popstars] .seg{background:rgba(70,38,96,.6);border-color:rgba(245,139,214,.35)}
+:root[data-skin=popstars] .seg button.on,:root[data-skin=popstars] .usebtn{background:linear-gradient(90deg,#f58bd6,#d062d8);color:#fff}
+:root[data-skin=popstars] .rk{border-color:#f58bd6}:root[data-skin=popstars] .rk b{color:#fff}
+:root[data-skin=popstars] .fullbtn{background:rgba(245,139,214,.12);border:1.5px solid #f58bd6;color:#fff}
+:root[data-skin=popstars] .bar i{background:linear-gradient(90deg,#c9a6ff,#f58bd6)}
+:root[data-skin=popstars] .tip{border-left-color:#f58bd6;background:rgba(96,58,124,.35)}
+:root[data-skin=popstars] .lnk{color:#f7c6ec}
+/* pink crystal shards + sparkles */
+:root[data-skin=popstars] .d1{top:-30px;right:-30px;width:360px;height:300px;background:linear-gradient(225deg,rgba(255,255,255,.55),rgba(245,139,214,.35) 40%,rgba(201,166,255,.4));clip-path:polygon(100% 0,40% 0,60% 35%,15% 30%,75% 100%,70% 50%,100% 65%);filter:none;opacity:.55;border-radius:0}
+:root[data-skin=popstars] .d2{left:-40px;bottom:-40px;top:auto;width:380px;height:320px;background:linear-gradient(45deg,rgba(255,255,255,.5),rgba(245,139,214,.35) 45%,rgba(201,166,255,.45));clip-path:polygon(0 100%,70% 100%,45% 60%,90% 75%,20% 0,30% 55%,0 40%);transform:none;filter:none;opacity:.55}
+:root[data-skin=popstars] .d3{inset:0;background:radial-gradient(rgba(255,255,255,.7) 1px,transparent 1.6px) 0 0/110px 110px,radial-gradient(rgba(245,139,214,.7) 1px,transparent 1.6px) 55px 55px/110px 110px;opacity:.35}
+/* ---- True Damage v2: charcoal, red banners, yellow accents, per mockup ---- */
+:root[data-skin=truedamage]{--hf:"Archivo Black",sans-serif;--hs:italic;--ht:uppercase;--bg:#0e0f13;--panel:rgba(22,23,29,.96);--panel2:#1a1b21;--nav:#1b1c22;--chip:#24252d;--line:#353641;
+--ink:#f2f2f5;--mut:#a9abb8;--gold:#f5e014;--gold2:#ffffff;--acc:#e8203a;--onacc:#fff;--glow:rgba(232,32,58,.35);--frame:1px solid #3a3b46;--rad:4px;--tile:#0e0f13;--bn:#f2f2f5;--bnt:#0e0f13;
+--body:linear-gradient(125deg,transparent 0 80%,rgba(232,32,58,.85) 80% 82.5%,transparent 82.5% 84%,rgba(232,32,58,.6) 84% 85%,transparent 85%),radial-gradient(ellipse 60% 50% at 50% 0,#22232b,transparent 70%),#0e0f13}
+:root[data-skin=truedamage] h1{font-family:"Archivo Black",sans-serif;font-style:italic;background:linear-gradient(180deg,#ffffff 40%,#c9cad3);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(3px 3px 0 #e8203a);letter-spacing:.01em}
+:root[data-skin=truedamage] .kicker{color:#fff;font-family:"Archivo Black",sans-serif}
+:root[data-skin=truedamage] .tagline{color:#e6e6ec;text-transform:none;letter-spacing:.02em;font-size:15px}
+:root[data-skin=truedamage] .orn{color:#e8203a}:root[data-skin=truedamage] .orn i{background:linear-gradient(90deg,transparent,#e8203a)}
+:root[data-skin=truedamage] .crest{color:#f2f2f5}
+:root[data-skin=truedamage] .theme small{display:inline-block;background:#f5e014;color:#0e0f13;font-family:"Archivo Black",sans-serif;font-style:italic;text-transform:uppercase;padding:1px 10px;transform:skewX(-12deg);margin-bottom:6px}
+:root[data-skin=truedamage] #thBtn{border:2px solid #f5e014;background:#0e0f13;border-radius:4px;box-shadow:0 0 12px rgba(245,224,20,.25)}
+:root[data-skin=truedamage] .tabs{border-bottom:2px solid #e8203a}
+:root[data-skin=truedamage] .tabs button{background:#1b1c22;color:#cfd0d8}
+:root[data-skin=truedamage] .tabs button.on{background:#e8203a;color:#fff;box-shadow:-6px 0 0 #f5e014}
+:root[data-skin=truedamage] .frame{border:1px solid #3a3b46;border-top:0;box-shadow:inset 0 -3px 0 #f5e014}
+:root[data-skin=truedamage] .p{border:1px solid #3a3b46;background:linear-gradient(180deg,#1c1d24,#15161b);box-shadow:0 10px 28px rgba(0,0,0,.5)}
+/* step panels: plain header + yellow badge */
+:root[data-skin=truedamage] .grid3 .ph .bt{background:none;color:#fff;clip-path:none;padding:7px 16px}
+:root[data-skin=truedamage] .num,:root[data-skin=truedamage] .grid3 .ph .bt .num{background:#f5e014;color:#0e0f13;border-radius:2px;transform:skewX(-14deg);box-shadow:none}
+:root[data-skin=truedamage] .grid3 .p::after{content:"";position:absolute;right:14px;bottom:10px;width:60px;height:14px;background:repeating-linear-gradient(120deg,#e8203a 0 6px,transparent 6px 12px);opacity:.9;pointer-events:none}
+/* lower sections: white paper banner, black text */
+:root[data-skin=truedamage] .ph .bt{background:linear-gradient(100deg,#f2f2f5,#d9dae0);color:#0e0f13;clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,0 100%);box-shadow:none}
+:root[data-skin=truedamage] .ph .bt svg{color:#0e0f13}
+:root[data-skin=truedamage] .ph.ban{border-bottom:1px solid #353641;background:linear-gradient(90deg,transparent calc(100% - 140px),transparent) }
+:root[data-skin=truedamage] .why h3{display:inline-block;background:#f5e014;color:#0e0f13;padding:2px 12px;transform:skewX(-10deg)}
+:root[data-skin=truedamage] .why li::before{color:#e8203a}
+:root[data-skin=truedamage] .chip{background:#24252d;border-color:#3a3b46}
+:root[data-skin=truedamage] .chip.on{background:#e8203a;border-color:#e8203a;color:#fff;box-shadow:0 0 10px rgba(232,32,58,.4)}
+:root[data-skin=truedamage] .chip.on::before{color:#fff}
+:root[data-skin=truedamage] .pill{background:#2a2b33;border-color:#45465a}
+:root[data-skin=truedamage] .pill.cost,:root[data-skin=truedamage] .cost{color:#f5e014}
+:root[data-skin=truedamage] .tl{background:#1b1c22;border-color:#3a3b46}
+:root[data-skin=truedamage] .tl i{color:#f5e014;border-color:#45465a}
+:root[data-skin=truedamage] .tl.on{border:2px solid #f5e014;box-shadow:0 0 14px rgba(245,224,20,.35)}
+:root[data-skin=truedamage] .badge{border-color:#f5e014;color:#f5e014}
+:root[data-skin=truedamage] .foe.lane{border-color:#e8203a}:root[data-skin=truedamage] .foe .lt{background:#e8203a;color:#fff}
+:root[data-skin=truedamage] .rs.ks select{border-color:#e8203a;box-shadow:0 0 10px rgba(232,32,58,.3)}
+:root[data-skin=truedamage] .seg{border-radius:4px}
+:root[data-skin=truedamage] .seg button.on,:root[data-skin=truedamage] .usebtn{background:#e8203a;color:#fff}
+:root[data-skin=truedamage] .rk{border-color:#f5e014;box-shadow:none}:root[data-skin=truedamage] .rk b{color:#fff}
+:root[data-skin=truedamage] .fullbtn{background:#0e0f13;border:2px solid #f5e014;color:#fff;border-radius:8px;transform:skewX(-8deg);box-shadow:0 0 12px rgba(245,224,20,.3)}
+:root[data-skin=truedamage] .bar i{background:linear-gradient(90deg,#e8203a,#f5e014)}
+:root[data-skin=truedamage] .tip{border-left-color:#e8203a;background:#1b1c22}
+:root[data-skin=truedamage] .lnk{color:#f5e014}
+:root[data-skin=truedamage] .chip.pos .mn{color:#f5e014}
+/* background: red slashes, halftone, yellow equalizer */
+:root[data-skin=truedamage] .d1{top:-30px;left:-70px;width:460px;height:240px;background:#e8203a;clip-path:polygon(0 35%,100% 0,90% 20%,0 62%);opacity:.85}
+:root[data-skin=truedamage] .d2{bottom:20px;left:0;right:auto;width:220px;height:110px;background:repeating-linear-gradient(90deg,#f5e014 0 9px,transparent 9px 15px);clip-path:polygon(0 100%,0 70%,9% 55%,18% 80%,27% 30%,36% 60%,45% 40%,54% 75%,63% 50%,72% 65%,81% 45%,90% 70%,100% 60%,100% 100%);-webkit-mask:repeating-linear-gradient(0deg,#000 0 5px,transparent 5px 8px);mask:repeating-linear-gradient(0deg,#000 0 5px,transparent 5px 8px);opacity:.85}
+:root[data-skin=truedamage] .d3{top:0;right:0;width:420px;height:420px;background:radial-gradient(#e8203a 1.8px,transparent 2.2px) 0 0/13px 13px;-webkit-mask:radial-gradient(circle at 100% 0,#000,transparent 70%);mask:radial-gradient(circle at 100% 0,#000,transparent 70%);opacity:.6}
+</style>
+</head>
+<body>
+<div class="deco" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3"></i></div>
+<div class="wrap">
+<header class="top">
+<svg class="crest" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3 56 14v18c0 14-10 24-24 29C18 56 8 46 8 32V14z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M32 11 49 19v13c0 10-7 17-17 21-10-4-17-11-17-21V19z" fill="currentColor" opacity=".18"/><path d="M40 24a10 10 0 1 0 0 16" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg>
+<div class="titles">
+<div class="orn"><i></i><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1 13 10 10 19 7 10z" fill="currentColor"/></svg><i></i></div>
+<h1>Counterbuild</h1>
+<div class="kicker">Item Recommender</div>
+<svg class="ecg" viewBox="0 0 300 24" aria-hidden="true"><path d="M0 12h110l8-9 8 18 8-14 6 5h160" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+<p class="tagline">Build smarter. Counter better. Win more.</p>
+</div>
+<div class="theme" id="theme"><small>Theme</small><button id="thBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Color theme"></button><div class="menu" id="thMenu" role="listbox" hidden></div></div>
+</header>
+<nav class="tabs" role="tablist">
+<button id="tM" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2"/></svg>Matchup</button>
+<button id="tN" role="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>What I need</button>
+</nav>
+<main class="frame">
+<div class="grid3">
+<section class="p" id="pChamp"></section>
+<section class="p" id="pRunes"></section>
+<section class="p" id="pThreat"></section>
+</div>
+<section class="p" id="pFeat" style="margin-top:16px"></section>
+<div class="grid2">
+<section class="p" id="pBuild"></section>
+<section class="p" id="pAlt"></section>
+</div>
+<section class="p" id="pIns" style="margin-top:16px"></section>
+<section class="p" id="pFull" style="margin-top:16px" hidden></section>
+</main>
+<p class="foot">Item stats from Riot Data Dragon, patch 16.23.1. Champion traits are hand-tagged, so treat picks as a starting point. Counterbuild isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing League of Legends.</p>
+</div>
+<script>
+{
+const NM={AurelionSol:"Aurelion Sol",Belveth:"Bel'Veth",Chogath:"Cho'Gath",DrMundo:"Dr. Mundo",JarvanIV:"Jarvan IV",Kaisa:"Kai'Sa",Khazix:"Kha'Zix",KogMaw:"Kog'Maw",KSante:"K'Sante",Leblanc:"LeBlanc",LeeSin:"Lee Sin",MasterYi:"Master Yi",MissFortune:"Miss Fortune",MonkeyKing:"Wukong",Nunu:"Nunu & Willump",RekSai:"Rek'Sai",Renata:"Renata Glasc",TahmKench:"Tahm Kench",TwistedFate:"Twisted Fate",Velkoz:"Vel'Koz",XinZhao:"Xin Zhao"};
+const RAW="Aatrox,F,8,3,4;Ahri,MA,3,8,4;Akali,A,5,8,3;Akshan,KA,7,1,3;Alistar,TS,6,5,9;Ambessa,FA,9,0,2;Amumu,TS,2,8,6;Anivia,M,1,10,4;Annie,MS,2,10,3;Aphelios,K,6,1,2;Ashe,KS,7,2,3;AurelionSol,M,2,8,3;Aurora,MA,3,8,4;Azir,MK,6,8,3;Bard,SM,4,5,4;Belveth,F,4,7,2;Blitzcrank,TS,4,5,8;Brand,MS,2,9,2;Braum,TS,3,4,9;Briar,FA,9,3,5;Caitlyn,K,8,2,2;Camille,FA,8,3,6;Cassiopeia,M,2,9,3;Chogath,TM,3,7,7;Corki,KM,8,6,3;Darius,FT,9,1,5;Diana,FA,7,8,6;Draven,K,9,1,3;DrMundo,TF,5,6,7;Ekko,AM,5,7,3;Elise,AM,6,7,5;Evelynn,AM,4,7,2;Ezreal,KM,7,6,2;Fiddlesticks,MS,2,9,3;Fiora,FA,10,2,4;Fizz,AF,6,7,4;Galio,TM,1,6,10;Gangplank,F,7,4,6;Garen,FT,7,1,7;Gnar,FT,6,5,5;Gragas,FM,4,6,7;Graves,K,8,3,5;Gwen,F,7,5,4;Hecarim,FT,8,4,6;Heimerdinger,MS,2,8,6;Hwei,MS,7,8,1;Illaoi,FT,8,3,6;Irelia,FA,7,5,4;Ivern,SM,3,7,5;Janna,SM,3,7,5;JarvanIV,FT,6,3,8;Jax,F,7,7,5;Jayce,FK,8,3,4;Jhin,KM,10,6,2;Jinx,K,9,4,2;Kaisa,KM,8,3,5;Kalista,K,8,4,2;Karma,MS,1,8,7;Karthus,M,2,10,2;Kassadin,AM,3,8,5;Katarina,AM,4,9,3;Kayle,KM,6,7,6;Kayn,FA,10,1,6;Kennen,M,6,7,4;Khazix,A,9,3,4;Kindred,K,8,2,2;Kled,F,8,2,2;KogMaw,KM,8,5,2;KSante,TF,8,7,8;Leblanc,AM,1,10,4;LeeSin,FA,8,3,5;Leona,TS,4,3,8;Lillia,FM,0,10,2;Lissandra,M,2,8,5;Locke,AM,6,2,4;Lucian,KA,8,3,5;Lulu,SM,4,7,5;Lux,MS,2,9,4;Malphite,TM,5,7,9;Malzahar,M,2,9,2;Maokai,TS,3,6,8;MasterYi,FA,10,2,4;Mel,MS,2,9,4;Milio,SM,2,8,4;MissFortune,KM,8,5,2;MonkeyKing,FT,8,2,5;Mordekaiser,FM,4,7,6;Morgana,SM,1,8,6;Naafiri,AF,9,0,5;Nami,SM,4,7,3;Nasus,FT,7,6,5;Nautilus,TS,4,6,6;Neeko,MS,1,9,1;Nidalee,AM,5,7,4;Nilah,FA,8,4,4;Nocturne,FA,9,2,5;Nunu,TM,4,7,6;Olaf,FT,9,3,5;Orianna,MS,4,9,3;Ornn,T,5,3,9;Pantheon,FA,9,3,4;Poppy,TF,6,2,7;Pyke,SA,9,1,3;Qiyana,A,8,4,2;Quinn,KA,9,2,4;Rakan,S,2,8,4;Rammus,T,4,5,10;RekSai,FT,8,2,5;Rell,TS,3,5,8;Renata,SM,2,9,6;Renekton,FT,8,2,5;Rengar,AF,7,2,4;Riven,FA,8,1,5;Rumble,FM,3,8,6;Ryze,M,2,10,2;Samira,KA,8,3,5;Sejuani,T,5,6,7;Senna,SK,7,6,2;Seraphine,SM,2,8,3;Sett,FT,8,1,5;Shaco,A,8,6,4;Shen,T,3,3,9;Shyvana,FT,8,3,6;Singed,TM,4,7,8;Sion,TF,5,3,9;Sivir,K,9,1,3;Skarner,TF,7,5,8;Smolder,KM,8,5,2;Sona,SM,5,8,2;Soraka,SM,2,7,5;Swain,MS,2,9,6;Sylas,MA,3,8,4;Syndra,M,2,9,3;TahmKench,TS,3,6,9;Taliyah,MS,1,8,7;Talon,A,9,1,3;Taric,ST,4,5,8;Teemo,KM,5,7,3;Thresh,ST,5,6,6;Tristana,KA,9,5,3;Trundle,FT,7,2,6;Tryndamere,FA,10,2,5;TwistedFate,MK,6,6,2;Twitch,KA,9,3,2;Udyr,FT,8,4,7;Urgot,FT,8,3,5;Varus,KM,7,4,3;Vayne,KA,10,1,1;Veigar,M,2,10,2;Velkoz,MS,2,10,2;Vex,M,2,9,3;Vi,FA,8,3,5;Viego,FA,6,2,4;Viktor,M,2,10,4;Vladimir,MF,2,8,6;Volibear,FT,7,4,7;Warwick,FT,9,3,5;Xayah,K,10,1,6;Xerath,MS,1,10,3;XinZhao,FT,8,3,6;Yasuo,FA,8,4,4;Yone,FA,8,4,4;Yorick,FT,6,4,6;Yunara,K,9,0,2;Yuumi,SM,5,8,1;Zaahen,F,8,1,6;Zac,TF,3,7,7;Zed,A,9,1,2;Zeri,K,8,3,5;Ziggs,M,2,9,4;Zilean,SM,2,8,5;Zoe,M,1,8,7;Zyra,MS,4,8,3";
+const TN={F:"Fighter",M:"Mage",A:"Assassin",T:"Tank",S:"Support",K:"Marksman"};
+const CH=RAW.split(";").map(s=>{const[id,t,a,m,d]=s.split(",");return{id,name:NM[id]||id,t,atk:+a,mag:+m,def:+d}});
+const BY=Object.fromEntries(CH.map(c=>[c.id,c]));
+const S=s=>new Set(s.split(" "));
+const AP=S("Akali Ekko Elise Evelynn Fizz Kassadin Katarina Leblanc Nidalee Diana Gragas Gwen Lillia Mordekaiser Rumble Sylas Kennen Teemo Amumu Chogath Galio Nunu Singed Zac Maokai Sejuani Fiddlesticks Rakan Seraphine Nami Lulu Janna Soraka Sona Yuumi Karma Milio Renata Ivern Zilean Taric Bard Morgana Malphite Leona Alistar Braum Thresh Blitzcrank TahmKench Rell Nautilus Elise Belveth_x");
+const MIX=S("Kayle Kaisa Shaco Corki Jax Shyvana Volibear Udyr Rammus KogMaw Shen");
+const HEAL=S("Mordekaiser Aatrox Soraka Yuumi Sona Nami Vladimir Swain DrMundo Warwick Fiddlesticks Sylas Olaf Briar Volibear Illaoi Kayn Nasus Trundle Belveth Gwen Aphelios Samira Seraphine Milio Irelia Fiora Udyr Zac Maokai Ivern MasterYi TahmKench RekSai Nidalee Viego Renekton Darius Senna Taric Yorick");
+const SHIELD=S("Lulu Karma Janna Sett Mordekaiser Seraphine Ivern Orianna Rakan Riven Shen Lux Morgana Milio Yasuo Yone Camille Sion Skarner Urgot Viktor Nautilus Kled Diana Annie JarvanIV Rumble Taric Renata Galio Malphite Poppy Gragas Thresh Braum");
+const CC=S("Leona Nautilus Amumu Malphite Sejuani Lissandra Morgana Thresh Blitzcrank Rell Alistar Ashe Cassiopeia Veigar Annie Maokai Zac JarvanIV Vi Warwick Skarner Rammus Galio Neeko Sona Zyra Lux TwistedFate Rakan Nami Ornn Poppy Sion Taric Braum Seraphine Fiddlesticks Kennen MonkeyKing XinZhao LeeSin Pantheon Renekton Sett Chogath Nunu Bard Pyke Syndra Swain Taliyah Malzahar Urgot Mordekaiser Aurora Mel Hwei");
+const SUP=S("Malzahar Skarner Warwick Urgot");
+const AA=S("MasterYi Tryndamere Jax Yasuo Yone Kayle Belveth Nilah Kindred Warwick Udyr Shyvana Fiora Gwen Irelia Viego Briar Trundle XinZhao");
+const CRIT=S("MasterYi Tryndamere Yasuo Yone Gangplank");
+const POKE=S("Xerath Ziggs Jayce Varus Ezreal Lux Zoe Hwei Velkoz Nidalee Caitlyn Corki Mel Karma Brand Heimerdinger Teemo Kennen Anivia Syndra Seraphine Zyra Senna Smolder");
+const SLOW=S("Ashe Nasus Singed Trundle Zilean Lulu Cassiopeia Nunu Sejuani Lissandra Anivia Teemo Rumble Darius Garen");
+const TRUE=S("Vayne Fiora Camille Darius Garen Chogath Olaf Gwen Riven Cassiopeia_x");
+function dmg(c){if(MIX.has(c.id))return"MIX";if(AP.has(c.id)||c.t[0]=="M")return"AP";return"AD"}
+function traits(c){const t=[];const d=dmg(c);t.push(d=="AP"?"Magic damage":d=="AD"?"Physical damage":"Mixed damage");
+if(HEAL.has(c.id))t.push("Healing");if(SHIELD.has(c.id))t.push("Shields");if(CC.has(c.id))t.push("Heavy CC");if(SUP.has(c.id))t.push("Suppression");
+if(c.t[0]=="K"||AA.has(c.id))t.push("Auto attacks");if(c.t.includes("A"))t.push("Burst");if(c.t[0]=="T"||c.def>=8)t.push("Tanky");if(POKE.has(c.id))t.push("Poke");if(SLOW.has(c.id))t.push("Slows");return t}
+const CLR={F:"#9b4d2a",M:"#5b3fa3",A:"#7a1f3d",T:"#3f6b3a",S:"#1f6f80",K:"#8a6a1c"};
+const ini=n=>n.replace(/[^A-Za-z ]/g,"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const av=c=>`<span class="av" style="background:${CLR[c.t[0]]}">${esc(ini(c.name))}</span>`;
+
+const PROF={C:"Crit marksman",O:"On-hit / attack speed",L:"AD assassin (lethality)",B:"AD fighter / bruiser",T:"Tank / engage",M:"AP mage / burst",A:"AP battlemage",E:"Enchanter support"};
+const ONHIT=S("KogMaw Varus Kayle Kalista Kaisa Belveth Vayne Twitch Gwen_x");
+const BMAGE=S("Vladimir Swain Cassiopeia Ryze Mordekaiser Rumble Gwen Sylas Lillia Diana Singed Gragas Kennen Fiddlesticks Karthus Anivia");
+const ENCH=S("Lulu Janna Soraka Nami Sona Yuumi Karma Milio Renata Seraphine Ivern Bard Zilean Taric");
+const SMAGE=S("Brand Zyra Xerath Velkoz Lux Morgana Neeko Mel Hwei Heimerdinger Annie Swain");
+function guess(c){const p=c.t[0];
+if(ONHIT.has(c.id))return"O";if(BMAGE.has(c.id))return"A";if(ENCH.has(c.id))return"E";if(SMAGE.has(c.id))return"M";
+if(p=="K")return"C";if(p=="A"||c.id=="Pyke")return(AP.has(c.id)?"M":"L");if(p=="F")return AP.has(c.id)?"A":"B";if(p=="T"||p=="S")return"T";return"M"}
+
+// [name,cost,stats,profiles,tags,note,flag]  flag: b=boots, e=early component
+const IT=[
+["Shurelya's Battlesong",2200,"50 AP, 15 AH, 4% MS, 125% mana regen","E","ms:2 haste:1","Active: team-wide speed burst for engages and escapes."],
+["Overlord's Bloodmail",3300,"40 AD, 550 HP","B","hp:2","More AD the lower your health."],
+["Unending Despair",2800,"400 HP, 50 Armor, 15 AH","T","ar:2 hp:2 sus:1 haste:1","Drains nearby champions in long fights."],
+["Blackfire Torch",2800,"80 AP, 600 Mana, 20 AH","MA","haste:1 atank:1","Burn on every damaging ability."],
+["Kaenic Rookern",2900,"400 HP, 80 MR, 100% HP regen","TBA","mr:3 hp:2 stas:1","Magic shield after 15s without taking magic damage."],
+["Dusk and Dawn",3100,"300 HP, 60 AP, 20 AH, 20% AS","AO","hp:1 haste:1","Spellblade that re-applies on-hit."],
+["Fiendhunter Bolts",2650,"45% AS, 25% Crit, 4% MS","C","ms:1 haste:1","Big ultimate haste; strong on ult-reliant carries."],
+["Endless Hunger",3100,"65 AD, 5% Omnivamp, 20% Tenacity","BL","ten:2 sus:2 haste:1","Omnivamp spike after takedowns."],
+["Bastionbreaker",3000,"55 AD, 18 Lethality, 15 AH","L","apen:1 haste:1","Bonus true damage on abilities."],
+["Actualizer",2800,"90 AP, 300 Mana, 10 AH","M","haste:1","Empower your mana for a damage window."],
+["Hexoptics C44",2800,"55 AD, 25% Crit","C","","More damage at max range."],
+["Bandlepipes",2300,"200 HP, 20 Armor, 20 MR, 15 AH","TE","ar:1 mr:1 hp:1 haste:1","Team attack speed after you CC someone."],
+["Protoplasm Harness",2600,"600 HP, 20 AH","TB","hp:3 ten:1 stas:1 haste:1","Big heal when you drop low."],
+["Archangel's Staff",2900,"70 AP, 600 Mana, 25 AH","M","haste:2","Becomes Seraph's Embrace (shield)."],
+["Manamune",2900,"35 AD, 500 Mana, 15 AH","CLB","haste:1","Becomes Muramana."],
+["Guardian Angel",3200,"55 AD, 45 Armor","CBL","ar:1 stas:2","Revive once when you would die."],
+["Infinity Edge",3500,"75 AD, 25% Crit, 30% Crit dmg","C","","Core crit damage spike."],
+["Yun Tal Wildarrows",3000,"50 AD, 45% AS","C","","Builds crit over time; strong first item."],
+["Mortal Reminder",3000,"35 AD, 30% Armor pen, 25% Crit","C","ah:3 apen:2 atank:1","Grievous Wounds on physical damage."],
+["Lord Dominik's Regards",3300,"35 AD, 35% Armor pen, 25% Crit","C","apen:3 atank:2","Extra damage vs high-health targets."],
+["Mejai's Soulstealer",1500,"20 AP, 100 HP","M","","Snowball item; stacks on takedowns."],
+["Phantom Dancer",2650,"65% AS, 25% Crit, 10% MS","C","ms:1","Ghosted: walk through units."],
+["Zeke's Convergence",2200,"300 HP, 25 Armor, 25 MR, 10 AH","TE","ar:1 mr:1 hp:1","Slowing storm after your ultimate."],
+["Sterak's Gage",3200,"400 HP, 20% Tenacity","B","hp:2 ten:1 stas:2","Shield when you drop low."],
+["Spirit Visage",2700,"400 HP, 50 MR, 10 AH, 100% HP regen","TBA","mr:2 hp:2 sus:2","+25% healing and shields on you."],
+["Sunfire Aegis",2800,"350 HP, 50 Armor, 10 AH","T","ar:2 hp:2","Burn aura."],
+["Black Cleaver",3000,"45 AD, 400 HP, 20 AH","B","hp:1 apen:2 atank:1 haste:2 ms:1","Shreds armor over repeated hits."],
+["Bloodthirster",3400,"80 AD, 15% Life steal","C","sus:3 stas:1","Overheal turns into a shield."],
+["Experimental Hexplate",3000,"40 AD, 20% AS, 450 HP","B","hp:1 haste:1 ms:1","Ultimate haste and speed after ult."],
+["Ravenous Hydra",3300,"65 AD, 15 AH, 12% Life steal","BL","sus:2 haste:1","AoE cleave; great for waveclear."],
+["Thornmail",2450,"150 HP, 75 Armor","T","ar:3 ah:3 aaa:2","Reflects damage and Grievous Wounds onto attackers."],
+["Trinity Force",3333,"36 AD, 30% AS, 333 HP, 15 AH","B","hp:1 haste:1 ms:1","Spellblade + speed on attack."],
+["Warmog's Armor",3100,"1000 HP, 100% HP regen","T","hp:3 sus:1","Fast regen out of combat."],
+["Heartsteel",3000,"900 HP, 100% HP regen","T","hp:3","Stacks permanent health in lane."],
+["Runaan's Hurricane",2650,"40% AS, 25% Crit, 5% MS","CO","","Attacks hit extra targets."],
+["Statikk Shiv",3000,"45 AD, 45 AP, 30% AS, 4% MS","CO","","Chain lightning; waveclear."],
+["Rabadon's Deathcap",3500,"130 AP","M","","+30% total AP."],
+["Wit's End",2800,"50% AS, 45 MR, 20% Tenacity","OB","mr:2 ten:1","On-hit magic damage."],
+["Rapid Firecannon",2650,"35% AS, 25% Crit, 4% MS","C","","Extra range on energized attack."],
+["Stormrazor",3200,"50 AD, 25% AS, 25% Crit","C","ms:1","Burst of speed on energized attack."],
+["Lich Bane",2900,"100 AP, 6% MS, 10 AH","M","ms:1 haste:1","Spellblade burst; AP assassins."],
+["Banshee's Veil",3000,"105 AP, 40 MR","M","mr:2 stas:3","Blocks one enemy ability."],
+["Redemption",2300,"30 AP, 15 AH, 10% heal/shield power","E","sus:1 haste:1","Long-range heal for your team."],
+["Knight's Vow",2300,"200 HP, 40 Armor, 10 AH","ET","ar:1 hp:1","Protect your carry."],
+["Frozen Heart",2500,"75 Armor, 400 Mana, 20 AH","T","ar:3 aaa:3 haste:1","Cuts nearby enemies' attack speed."],
+["Nashor's Tooth",2900,"80 AP, 50% AS, 15 AH","OA","haste:1","On-hit magic damage."],
+["Rylai's Crystal Scepter",2600,"65 AP, 400 HP","AM","hp:1","Abilities slow."],
+["Malignance",2700,"90 AP, 600 Mana, 15 AH","M","haste:1","Ultimate haste; ult burns and shreds MR."],
+["Winter's Approach",2400,"550 HP, 500 Mana, 15 AH","TA","hp:2 haste:1","Becomes Fimbulwinter (shield)."],
+["Guinsoo's Rageblade",3000,"30 AD, 30 AP, 25% AS","O","","On-hit engine."],
+["Void Staff",3000,"95 AP, 40% Magic pen","MA","mpen:3 atank:1","Best vs stacked magic resist."],
+["Cryptbloom",3000,"75 AP, 30% Magic pen, 20 AH","MA","mpen:2 haste:1 sus:1","Heals allies on takedown."],
+["Mercurial Scimitar",3200,"50 AD, 35 MR, 10% Life steal","C","mr:1 cle:3 sus:1","Active: removes all CC, including suppression."],
+["Youmuu's Ghostblade",2800,"55 AD, 18 Lethality, 4% MS","L","ms:2","Out-of-combat speed for roaming."],
+["Randuin's Omen",2700,"350 HP, 75 Armor","T","ar:2 hp:1 aaa:2 acrit:3","Takes less damage from critical strikes."],
+["Hextech Gunblade",3000,"80 AP, 40 AD, 10% Omnivamp","AM","sus:2","Active: damage + slow."],
+["Hextech Rocketbelt",2650,"60 AP, 350 HP, 10 AH","MA","hp:1 ms:1","Active: dash."],
+["Blade of The Ruined King",3200,"40 AD, 25% AS, 10% Life steal","OCB","sus:2 atank:3 ms:1","%current-health damage; shreds tanks."],
+["Maw of Malmortius",3100,"60 AD, 15 AH, 40 MR","BL","mr:2 stas:2 haste:1","Magic shield when you drop low."],
+["Zhonya's Hourglass",3250,"105 AP, 50 Armor","MA","ar:2 stas:3","Active: become untargetable for 2.5s."],
+["Spear of Shojin",3100,"45 AD, 450 HP","B","hp:1 haste:2","Ability-spam bruisers."],
+["Morellonomicon",2850,"75 AP, 350 HP, 15 AH","MA","ah:3 hp:1 haste:1","Grievous Wounds on magic damage."],
+["Umbral Glaive",2800,"60 AD, 18 Lethality, 15 AH","L","haste:1","Clears wards; jungle/support assassins."],
+["Hullbreaker",3000,"40 AD, 500 HP, 4% MS","B","hp:1 ms:1","Split-push specialist."],
+["Locket of the Iron Solari",2200,"200 HP, 30 Armor, 30 MR, 10 AH","ET","ar:1 mr:1 hp:1 stas:1","Active: team shield."],
+["Mikael's Blessing",2300,"250 HP, 12% heal/shield power, 15 AH","E","cle:3 sus:1 haste:1","Active: cleanse an ally's CC."],
+["Terminus",3000,"30 AD, 35% AS","OB","apen:2 mpen:1 atank:2 ar:1 mr:1","Alternates armor/MR pen and resistances."],
+["Ardent Censer",2200,"45 AP, 10% heal/shield power, 4% MS","E","","Buffs attack-speed carries."],
+["Essence Reaver",3050,"50 AD, 20 AH, 25% Crit","C","haste:2","Mana and haste for ability carries."],
+["Dead Man's Plate",2900,"350 HP, 55 Armor, 4% MS","TB","ar:2 hp:1 ms:2 aaa:1","Speed to reach backline."],
+["Titanic Hydra",3300,"40 AD, 600 HP","BT","hp:2 atank:1","Health-scaling cleave."],
+["Edge of Night",3000,"50 AD, 15 Lethality, 250 HP","L","hp:1 stas:2","Blocks one enemy ability."],
+["Imperial Mandate",2400,"60 AP, 15 AH, 150% mana regen","EM","haste:1","Marks slowed enemies for bonus damage."],
+["Force of Nature",2800,"400 HP, 55 MR, 4% MS","TB","mr:3 hp:2 ms:1","Stacks more MR while taking magic damage."],
+["Horizon Focus",2700,"75 AP, 25 AH","M","haste:1","Long-range poke amp."],
+["Cosmic Drive",3000,"70 AP, 350 HP, 25 AH, 4% MS","AM","hp:1 ms:2 haste:2","Speed while weaving spells."],
+["Riftmaker",3100,"70 AP, 350 HP, 15 AH","A","hp:1 sus:2 atank:1 haste:1","Ramps up in long fights."],
+["Shadowflame",3200,"110 AP, 15 Magic pen","M","mpen:2","Crits low-health targets."],
+["Stormsurge",2800,"90 AP, 15 Magic pen, 6% MS","M","mpen:1 ms:1","Burst bonus vs squishies."],
+["Death's Dance",3300,"60 AD, 50 Armor, 15 AH","BL","ar:2 stas:2 sus:1 haste:1","Delays damage you take; cleanses on takedown."],
+["Chempunk Chainsword",3000,"45 AD, 450 HP, 15 AH","BL","hp:1 ah:3 haste:1","Grievous Wounds for fighters."],
+["Sundered Sky",3100,"40 AD, 400 HP, 10 AH","B","hp:1 sus:2","Crit + heal on first hit."],
+["Staff of Flowing Water",2250,"35 AP, 10% heal/shield power, 10 AH","E","","Buffs AP allies."],
+["Moonstone Renewer",2200,"25 AP, 200 HP, 20 AH","E","sus:1 haste:1","Chain heals in long fights."],
+["Echoes of Helia",2200,"35 AP, 200 HP, 20 AH","E","sus:1 haste:1","Damage converts into ally healing."],
+["Dawncore",2500,"45 AP, 16% heal/shield power","E","","Scales your heals and shields."],
+["Stridebreaker",3300,"40 AD, 25% AS, 450 HP","B","hp:1 ms:1","Active: slowing shockwave."],
+["Liandry's Torment",3000,"60 AP, 300 HP","AM","hp:1 atank:3","%max-health burn; shreds tanks."],
+["Luden's Echo",2750,"100 AP, 600 Mana, 10 AH","M","haste:1","Burst poke."],
+["Rod of Ages",2600,"45 AP, 350 HP, 500 Mana","A","hp:1 sus:1","Scales over time."],
+["Iceborn Gauntlet",2900,"300 HP, 50 Armor, 15 AH","TB","ar:2 hp:1 aaa:1 haste:1","Spellblade slow field."],
+["Hollow Radiance",2800,"400 HP, 40 MR, 10 AH","T","mr:2 hp:2","Burn aura with MR."],
+["Jak'Sho, The Protean",3200,"350 HP, 45 Armor, 45 MR","T","ar:2 mr:2 hp:1","Resistances ramp in long fights."],
+["Kraken Slayer",3000,"45 AD, 40% AS, 4% MS","OC","atank:2 ms:1","Bonus damage every 3rd hit."],
+["Immortal Shieldbow",3000,"55 AD, 25% Crit","C","sus:1 stas:2","Shield when you drop low."],
+["Navori Flickerblade",2650,"40% AS, 25% Crit, 4% MS","C","haste:1","Crits cut your ability cooldowns."],
+["The Collector",3000,"50 AD, 10 Lethality, 25% Crit","CL","","Executes low-health targets."],
+["Eclipse",2900,"60 AD, 15 AH","LB","stas:1 ms:1 haste:1","Shield + speed on combo."],
+["Serylda's Grudge",3000,"45 AD, 35% Armor pen, 15 AH","LB","apen:3 atank:2 haste:1","Abilities slow."],
+["Serpent's Fang",2500,"55 AD, 15 Lethality","L","ash:3 apen:1","Cuts enemy shields."],
+["Axiom Arc",2750,"55 AD, 18 Lethality, 20 AH","L","haste:2 apen:1","Ultimate refund on takedown."],
+["Hubris",2800,"55 AD, 18 Lethality, 10 AH","L","apen:1","Stacking AD on takedowns."],
+["Profane Hydra",2850,"55 AD, 18 Lethality, 10 AH","L","apen:1 haste:1","AoE cleave for assassins."],
+["Voltaic Cyclosword",3000,"55 AD, 10 Lethality, 10 AH","L","apen:1 haste:1","Burst + slow from stealth/dash."],
+["Bloodletter's Curse",2900,"65 AP, 400 HP, 15 AH","AM","hp:1 mpen:2 atank:1 haste:1","Shreds magic resist over time."],
+["Abyssal Mask",2650,"350 HP, 45 MR, 15 AH","T","mr:2 hp:1","Amplifies magic damage on nearby enemies."],
+["Executioner's Calling",800,"15 AD","CLBO","ah:2","Cheap Grievous Wounds. Rush early, then finish Mortal Reminder or Chempunk.","e"],
+["Oblivion Orb",800,"25 AP","MA","ah:2","Cheap Grievous Wounds. Rush early, then finish Morellonomicon.","e"],
+["Bramble Vest",800,"30 Armor","TB","ah:2 ar:1","Cheap Grievous Wounds vs auto-attackers. Finishes into Thornmail.","e"],
+["Quicksilver Sash",1300,"30 MR","CO","cle:3 mr:1","Active cleanse. Finishes into Mercurial Scimitar.","e"],
+["Plated Steelcaps",1200,"25 Armor, 45 MS","CLOBTMAE","ar:1 aaa:2","Upgrades to Armored Advance.","b"],
+["Mercury's Treads",1250,"20 MR, 45 MS, 30% Tenacity","CLOBTMAE","mr:1 ten:3","Upgrades to Chainlaced Crushers.","b"],
+["Berserker's Greaves",1100,"30% AS, 45 MS","COB","","Upgrades to Gunmetal Greaves.","b"],
+["Sorcerer's Shoes",1100,"12 Magic pen, 45 MS","MAE","mpen:1","Upgrades to Spellslinger's Shoes.","b"],
+["Ionian Boots of Lucidity",900,"10 AH, 45 MS","CLOBTMAE","haste:2","Upgrades to Crimson Lucidity.","b"],
+["Boots of Swiftness",1000,"55 MS, 25% slow resist","CLOBTMAE","ms:2","Upgrades to Swiftmarch.","b"],
+["Gluttonous Greaves",1100,"45 MS, 4% Omnivamp","BLA","sus:1","Upgrades to Immortal Path.","b"]
+].map(([n,g,st,p,tg,note,f])=>({n,g,st,p,note,f:f||"",tg:Object.fromEntries(tg?tg.split(" ").map(x=>{const[k,v]=x.split(":");return[k,+v]}):[])}));
+const FAM={M:"AP",A:"AP",E:"AP",C:"AD",O:"AD",L:"AD",B:"AD",T:"TK"};
+IT.forEach(it=>{it.fam=new Set([...it.p].map(x=>FAM[x]));
+ const ap=+(it.st.match(/(\d+) AP/)||[0,0])[1],ad=+(it.st.match(/(\d+) AD/)||[0,0])[1];
+ if(ap&&it.f!="e")it.tg.dap=Math.min(3,Math.round(ap/30*10)/10);if(ad&&it.f!="e")it.tg.dad=Math.min(3,Math.round(ad/20*10)/10)});
+
+const NEED={dap:"AP damage",dad:"AD damage",mr:"Magic resist",ar:"Armor",hp:"Health",ah:"Anti-heal",ten:"Tenacity (less CC)",cle:"Cleanse",stas:"Anti-burst / survive",apen:"Armor pen",mpen:"Magic pen",ash:"Anti-shield",atank:"Anti-tank",aaa:"Anti auto-attack",acrit:"Anti-crit",sus:"Sustain",ms:"Move speed / slow resist",haste:"Ability haste"};
+const DEFAULTBOOT={C:"Berserker's Greaves",O:"Berserker's Greaves",L:"Ionian Boots of Lucidity",B:"Plated Steelcaps",T:"Plated Steelcaps",M:"Sorcerer's Shoes",A:"Sorcerer's Shoes",E:"Ionian Boots of Lucidity"};
+
+const RUNES=[{n:"Domination",s:[["Electrocute","Dark Harvest","Hail of Blades"],["Cheap Shot","Taste of Blood","Sudden Impact"],["Sixth Sense","Grisly Mementos","Deep Ward"],["Treasure Hunter","Relentless Hunter","Ultimate Hunter"]]},{n:"Inspiration",s:[["Glacial Augment","Unsealed Spellbook","First Strike"],["Hextech Flashtraption","Magical Footwear","Cash Back"],["Triple Tonic","Time Warp Tonic","Biscuit Delivery"],["Cosmic Insight","Approach Velocity","Jack Of All Trades"]]},{n:"Precision",s:[["Press the Attack","Lethal Tempo","Fleet Footwork","Conqueror"],["Absorb Life","Triumph","Presence of Mind"],["Legend: Alacrity","Legend: Haste","Legend: Bloodline"],["Coup de Grace","Cut Down","Last Stand"]]},{n:"Resolve",s:[["Grasp of the Undying","Aftershock","Guardian"],["Demolish","Font of Life","Shield Bash"],["Conditioning","Second Wind","Bone Plating"],["Overgrowth","Revitalize","Unflinching"]]},{n:"Sorcery",s:[["Summon Aery","Arcane Comet","Stormraider's Surge","Deathfire Touch"],["Axiom Arcanist","Manaflow Band","Nimbus Cloak"],["Transcendence","Celerity","Absolute Focus"],["Scorch","Waterwalking","Gathering Storm"]]}];
+const IDS=[2065,2501,2502,2503,2504,2510,2512,2517,2520,2522,2523,2524,2525,3003,3004,3026,3031,3032,3033,3036,3041,3046,3050,3053,3065,3068,3071,3072,3073,3074,3075,3078,3083,3084,3085,3087,3089,3091,3094,3095,3100,3102,3107,3109,3110,3115,3116,3118,3119,3124,3135,3137,3139,3142,3143,3146,3152,3153,3156,3157,3161,3165,3179,3181,3190,3222,3302,3504,3508,3742,3748,3814,4005,4401,4628,4629,4633,4645,4646,6333,6609,6610,6616,6617,6620,6621,6631,6653,6655,6657,6662,6664,6665,6672,6673,6675,6676,6692,6694,6695,6696,6697,6698,6699,8010,8020,3123,3916,3076,3140,3047,3111,3006,3020,3158,3009,3008];
+IT.forEach((it,i)=>it.id=IDS[i]);
+const SHORT={dap:"AP dmg",dad:"AD dmg",mr:"vs. AP",ar:"vs. AD",hp:"Health",ah:"Anti-heal",ten:"Tenacity",cle:"Cleanse",stas:"Defensive",apen:"Armor pen",mpen:"Magic pen",ash:"Anti-shield",atank:"Anti-tank",aaa:"Anti-AA",acrit:"Anti-crit",sus:"Sustain",ms:"Speed",haste:"Haste"};
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]/g,"");
+const abbr=n=>n.replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean).map(w=>w[0]).join("").slice(0,3).toUpperCase();
+const ic=(src,fb,cls="")=>`<span class="ic ${cls}"><em>${esc(fb)}</em><img src="${src}" alt="" loading="lazy"></span>`;
+document.addEventListener("load",e=>{if(e.target.tagName=="IMG"){const b=e.target.closest(".ic");if(b)b.classList.add("ok")}},true);
+document.addEventListener("error",e=>{if(e.target.tagName=="IMG")e.target.remove()},true);
+const cImg=(c,cls)=>ic(`img/champion/${c.id}.png`,ini(c.name),cls);
+const iImg=(it,cls)=>ic(`img/item/${it.id}.png`,abbr(it.n),cls);
+const rImg=(n,cls)=>ic(`img/rune/${slug(n)}.png`,abbr(n),"round "+(cls||""));
+const tImg=n=>ic(`img/rune/tree-${slug(n)}.png`,n.slice(0,2),"round");
+const SV={sword:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg>',
+box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg>',
+layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>',
+swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>',
+eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>'};
+
+// threat toggles in matchup mode: label -> needs it adds
+const THREAT=[["Magic damage",{mr:2}],["Physical damage",{ar:2}],["Healing",{ah:2}],["Shields",{ash:1.5}],["Heavy CC",{ten:2}],["Burst",{stas:2,hp:.5}],["Tanky",{atank:2,apen:.8,mpen:.8}],["Auto attacks",{aaa:1.5,acrit:.8}],["Poke",{sus:1.5,hp:.5}]];
+
+const $=id=>document.getElementById(id);
+let st={me:null,styles:[],pt:2,pk:[null,null,null,null],stree:3,sk:[],en:[],needs:[],mode:"M",feat:null,full:false,extra:[],off:[]};
+try{const s=JSON.parse(localStorage.getItem("cb1")||"null");if(s)st=Object.assign(st,s)}catch(e){}
+if(!Array.isArray(st.styles)||!st.styles.length)st.styles=st.prof?[st.prof]:(st.me?[guess(BY[st.me])]:[]);
+["extra","off","en","needs","sk"].forEach(k=>{if(!Array.isArray(st[k]))st[k]=[]});
+const KS={"Electrocute":"dmg","Dark Harvest":"dmg","Hail of Blades":"dmg","First Strike":"dmg","Arcane Comet":"dmg","Stormraider's Surge":"dmg","Deathfire Touch":"dmg","Press the Attack":"dmg","Lethal Tempo":"as","Conqueror":"fight","Fleet Footwork":"fight","Grasp of the Undying":"tank","Aftershock":"tank"};
+function ksSuggest(){const k=st.pk[0];if(!k||!KS[k]||!st.me)return null;const c=BY[st.me];const apc=dmg(c)!="AD";const s=st.styles;
+ const want={dmg:apc?"M":"L",as:"O",fight:apc?"A":"B",tank:"T"}[KS[k]];
+ const has={dmg:s.some(x=>"MLCA".includes(x)),as:s.some(x=>"OC".includes(x)),fight:s.some(x=>"BA".includes(x)),tank:s.includes("T")}[KS[k]];
+ return has?null:{k,want}}
+const save=()=>{try{localStorage.setItem("cb1",JSON.stringify(st))}catch(e){}};
+const runeSet=()=>new Set([...st.pk.filter(Boolean),...st.sk.map(x=>x.n)]);
+
+// champion search popover
+let popFor=null;
+function placePop(){const d=$("pop");if(!d||!d._anchor)return;const r=d._anchor.getBoundingClientRect(),w=Math.max(r.width,300),vw=innerWidth;
+ const left=Math.min(Math.max(8,r.left),vw-w-8);const below=innerHeight-r.bottom-12,above=r.top-12;const up=below<260&&above>below;
+ d.style.left=left+"px";d.style.width=w+"px";d.style.maxHeight=Math.max(200,(up?above:below))+"px";
+ if(up){d.style.top="";d.style.bottom=(innerHeight-r.top+6)+"px"}else{d.style.bottom="";d.style.top=(r.bottom+6)+"px"}}
+addEventListener("resize",placePop);addEventListener("scroll",placePop,true);
+function openPop(anchor,kind){closePop();popFor=kind;const d=document.createElement("div");d.className="pop";d.id="pop";d._anchor=anchor;
+ d.innerHTML=`<input type="search" placeholder="Search champions…" aria-label="Search champions" autocomplete="off"><div class="lst" role="listbox"></div>`;document.body.appendChild(d);
+ const q=d.querySelector("input"),l=d.querySelector(".lst");
+ const show=()=>{const v=q.value.trim().toLowerCase();const m=CH.filter(c=>(!v||c.name.toLowerCase().includes(v))&&!(kind=="en"&&st.en.includes(c.id))).slice(0,80);
+  l.innerHTML=m.map(c=>`<button data-id="${c.id}">${cImg(c)}<span>${esc(c.name)}<br><span class="mut">${c.t.split("").map(x=>TN[x]).join(" / ")}</span></span></button>`).join("")||'<div class="mut" style="padding:10px">No champion matches.</div>'};
+ q.addEventListener("input",show);q.addEventListener("keydown",e=>{if(e.key=="Enter"){const b=l.querySelector("button");if(b)b.click()}if(e.key=="Escape")closePop()});
+ l.addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;const id=b.dataset.id;
+  if(kind=="me"){st.me=id;st.role=mainRole(BY[id]);st.styles=[styleFor(BY[id],st.role)];st.feat=null;st.rstyle=null;st.runesCustom=false}else if(!st.en.includes(id)&&st.en.length<5){st.en.push(id);st.feat=null}
+  closePop();render()});
+ show();placePop();q.focus()}
+function closePop(){const p=$("pop");if(p)p.remove();popFor=null}
+document.addEventListener("click",e=>{const p=$("pop");if(p&&!p.contains(e.target)&&!e.target.closest("[data-open]"))closePop()});
+
+// panels
+function champPanel(){const me=st.me&&BY[st.me];const kh=ksSuggest();
+ $("pChamp").innerHTML=`<div class="ph ban"><span class="bt"><span class="num">1</span><span>Select champion</span></span></div>
+ <div class="champ">${me?cImg(me,"port"):""}<button class="pick" data-open="me"><span>${me?esc(me.name):"Choose…"}</span></button></div>
+ ${me?`<div class="lbl">Position</div><div class="chips">${Object.entries(POS).map(([k,v])=>{const rs=ROLES[me.id]||"";return`<button class="chip pos${st.role==k?" on":""}${rs.includes(k)?"":" rare"}" data-role="${k}" title="${rs[0]==k?"Main role":rs.includes(k)?"Common role":"Uncommon for this champion"}">${v}${rs[0]==k?' <span class="mn">main</span>':""}</button>`}).join("")}</div>`:""}
+ <div class="lbl">Build style <span style="font-weight:400">· pick one or more</span></div>
+ <div class="chips">${Object.entries(PROF).map(([k,v])=>`<button class="chip${st.styles.includes(k)?" on":""}" data-p="${k}"${me?"":" disabled"}>${v}</button>`).join("")}</div>
+ ${kh?`<div class="tip">${esc(kh.k)} is a ${KS[kh.k]=="tank"?"tank":"damage"} keystone. Want items that lean into it?<br><button data-add="${kh.want}">Add ${PROF[kh.want]}</button></div>`:""}`}
+// positions: first letter = main role (T top, J jungle, M mid, B bot, S support)
+const POS={T:"Top",J:"Jungle",M:"Mid",B:"Bot",S:"Support"};
+const ROLES=Object.fromEntries("Aatrox:T;Ahri:M;Akali:MT;Akshan:MT;Alistar:S;Ambessa:TJ;Amumu:JS;Anivia:M;Annie:MS;Aphelios:B;Ashe:BS;AurelionSol:M;Aurora:MT;Azir:M;Bard:S;Belveth:J;Blitzcrank:S;Brand:SMJ;Braum:S;Briar:J;Caitlyn:B;Camille:T;Cassiopeia:MT;Chogath:TM;Corki:M;Darius:T;Diana:JM;Draven:B;DrMundo:TJ;Ekko:JM;Elise:J;Evelynn:J;Ezreal:B;Fiddlesticks:JS;Fiora:T;Fizz:M;Galio:MS;Gangplank:T;Garen:T;Gnar:T;Gragas:TJ;Graves:J;Gwen:TJ;Hecarim:J;Heimerdinger:MS;Hwei:MS;Illaoi:T;Irelia:TM;Ivern:J;Janna:S;JarvanIV:J;Jax:TJ;Jayce:TM;Jhin:B;Jinx:B;Kaisa:B;Kalista:B;Karma:SM;Karthus:JM;Kassadin:M;Katarina:M;Kayle:TM;Kayn:J;Kennen:T;Khazix:J;Kindred:J;Kled:T;KogMaw:B;KSante:T;Leblanc:M;LeeSin:J;Leona:S;Lillia:JT;Lissandra:M;Locke:MJ;Lucian:BM;Lulu:S;Lux:SM;Malphite:TS;Malzahar:M;Maokai:SJ;MasterYi:J;Mel:MS;Milio:S;MissFortune:B;MonkeyKing:JT;Mordekaiser:T;Morgana:S;Naafiri:M;Nami:S;Nasus:T;Nautilus:S;Neeko:MS;Nidalee:J;Nilah:B;Nocturne:J;Nunu:J;Olaf:JT;Orianna:M;Ornn:T;Pantheon:TSM;Poppy:JTS;Pyke:S;Qiyana:MJ;Quinn:T;Rakan:S;Rammus:J;RekSai:J;Rell:S;Renata:S;Renekton:T;Rengar:JT;Riven:T;Rumble:TM;Ryze:MT;Samira:B;Sejuani:J;Senna:SB;Seraphine:SB;Sett:TS;Shaco:JS;Shen:TS;Shyvana:J;Singed:T;Sion:T;Sivir:B;Skarner:JT;Smolder:BM;Sona:S;Soraka:S;Swain:SM;Sylas:MJ;Syndra:M;TahmKench:TS;Taliyah:JM;Talon:MJ;Taric:S;Teemo:T;Thresh:S;Tristana:BM;Trundle:JT;Tryndamere:T;TwistedFate:M;Twitch:B;Udyr:JT;Urgot:T;Varus:BM;Vayne:BT;Veigar:MS;Velkoz:SM;Vex:M;Vi:J;Viego:J;Viktor:M;Vladimir:MT;Volibear:TJ;Warwick:JT;Xayah:B;Xerath:SM;XinZhao:J;Yasuo:MT;Yone:MT;Yorick:T;Yunara:B;Yuumi:S;Zaahen:T;Zac:J;Zed:M;Zeri:B;Ziggs:BM;Zilean:SM;Zoe:M;Zyra:S".split(";").map(x=>x.split(":")));
+const mainRole=c=>(ROLES[c.id]||"M")[0];
+function styleFor(c,role){const g=guess(c);
+ if(role=="S"){if(g=="E"||g=="T")return g;if(ENCH.has(c.id))return"E";if(c.t[0]=="T"||c.t.includes("T"))return"T";return dmg(c)=="AD"?"L":"M"}
+ if(g=="E")return dmg(c)=="AD"?"C":"M";
+ return g}
+// suggested rune pages by build style (rule-based, not live stats)
+const RP={
+ C:{p:2,k:["Lethal Tempo","Presence of Mind","Legend: Bloodline","Cut Down"],s:0,sk:["Taste of Blood","Treasure Hunter"],why:"Attack-speed ramp and late-game scaling for crit carries."},
+ O:{p:2,k:["Lethal Tempo","Presence of Mind","Legend: Alacrity","Cut Down"],s:0,sk:["Taste of Blood","Treasure Hunter"],why:"Stacks attack speed so on-hit items fire faster."},
+ L:{p:0,k:["Electrocute","Sudden Impact","Grisly Mementos","Treasure Hunter"],s:2,sk:["Triumph","Coup de Grace"],why:"Fast burst on a quick combo, plus reset value from Triumph."},
+ B:{p:2,k:["Conqueror","Triumph","Legend: Haste","Last Stand"],s:3,sk:["Second Wind","Unflinching"],why:"Wins extended trades and keeps you healthy in lane."},
+ T:{p:3,k:["Grasp of the Undying","Demolish","Second Wind","Overgrowth"],s:1,sk:["Magical Footwear","Cosmic Insight"],why:"Stacks health in lane and pressures towers."},
+ TS:{p:3,k:["Aftershock","Font of Life","Bone Plating","Unflinching"],s:1,sk:["Biscuit Delivery","Cosmic Insight"],why:"Turns your engage into a tanky window for your team."},
+ M:{p:4,k:["Arcane Comet","Manaflow Band","Transcendence","Scorch"],s:1,sk:["Magical Footwear","Biscuit Delivery"],why:"Poke and mana sustain for spell-based damage."},
+ MA:{p:0,k:["Electrocute","Taste of Blood","Grisly Mementos","Ultimate Hunter"],s:4,sk:["Manaflow Band","Transcendence"],why:"Burst on a three-hit combo, with mana and haste from Sorcery."},
+ A:{p:2,k:["Conqueror","Presence of Mind","Legend: Haste","Last Stand"],s:3,sk:["Second Wind","Unflinching"],why:"Drain-tank fights where you stay in combat longer."},
+ E:{p:4,k:["Summon Aery","Manaflow Band","Transcendence","Scorch"],s:3,sk:["Font of Life","Revitalize"],why:"Boosts your shields and heals and pokes in lane."}};
+// champion rune pages: "KEYSTONE m1 m2 m3 SECTREE s1 s2" (codes below)
+const RC={ELEC:"Electrocute",DH:"Dark Harvest",HOB:"Hail of Blades",CS:"Cheap Shot",TOB:"Taste of Blood",SI:"Sudden Impact",SS:"Sixth Sense",GM:"Grisly Mementos",DW:"Deep Ward",TH:"Treasure Hunter",RH:"Relentless Hunter",UH:"Ultimate Hunter",
+GLA:"Glacial Augment",SPELL:"Unsealed Spellbook",FS:"First Strike",FLASH:"Hextech Flashtraption",MF:"Magical Footwear",CB:"Cash Back",TT:"Triple Tonic",TW:"Time Warp Tonic",BIS:"Biscuit Delivery",CI:"Cosmic Insight",AV:"Approach Velocity",JACK:"Jack Of All Trades",
+PTA:"Press the Attack",LT:"Lethal Tempo",FF:"Fleet Footwork",CONQ:"Conqueror",AL:"Absorb Life",TRI:"Triumph",POM:"Presence of Mind",ALA:"Legend: Alacrity",HASTE:"Legend: Haste",BLOOD:"Legend: Bloodline",CDG:"Coup de Grace",CUT:"Cut Down",LAST:"Last Stand",
+GRASP:"Grasp of the Undying",AFT:"Aftershock",GUARD:"Guardian",DEM:"Demolish",FONT:"Font of Life",BASH:"Shield Bash",COND:"Conditioning",SW:"Second Wind",BONE:"Bone Plating",OG:"Overgrowth",REV:"Revitalize",UNF:"Unflinching",
+AERY:"Summon Aery",COMET:"Arcane Comet",STORM:"Stormraider's Surge",DEATH:"Deathfire Touch",AX:"Axiom Arcanist",MB:"Manaflow Band",NIM:"Nimbus Cloak",TRA:"Transcendence",CEL:"Celerity",AF:"Absolute Focus",SCO:"Scorch",WW:"Waterwalking",GS:"Gathering Storm"};
+const TREE={D:0,I:1,P:2,R:3,S:4};
+const KWHY={Electrocute:"Burst damage on a quick three-hit combo.","Dark Harvest":"Stacking execute damage on low-health targets.","Hail of Blades":"Fast early burst on your first few attacks.","First Strike":"Bonus damage and gold from landing the first hit in trades.","Press the Attack":"Bursts down a target your team can follow up on.","Lethal Tempo":"Ramps your attack speed in longer fights.","Fleet Footwork":"Heals and speeds you up to kite and survive lane.",Conqueror:"Wins extended fights with stacking damage and healing.","Grasp of the Undying":"Stacks permanent health and wins short trades in lane.",Aftershock:"Turns your engage into a tanky window for your team.",Guardian:"Shields the ally you stand next to.","Summon Aery":"Pokes enemies and boosts your shields and heals.","Arcane Comet":"Extra poke damage every time you land an ability."};
+const CRP="Aatrox:CONQ TRI HASTE LAST R SW REV;Ahri:ELEC TOB GM UH S MB TRA;Akali:CONQ TRI HASTE LAST R SW REV;Akshan:PTA POM ALA CDG I CB BIS;Alistar:AFT FONT BONE UNF I BIS CI;Ambessa:CONQ TRI HASTE LAST R SW REV;Amumu:AFT DEM COND REV I MF CI;Anivia:COMET MB TRA SCO I MF BIS;Annie:ELEC TOB GM UH S MB TRA;Aphelios:PTA POM BLOOD CUT D TOB TH;Ashe:LT POM BLOOD CUT D TOB TH;AurelionSol:COMET MB TRA GS I MF BIS;Aurora:ELEC TOB GM UH S MB TRA;Azir:LT POM ALA CUT S MB TRA;Bard:GUARD FONT BONE REV I BIS CI;Belveth:LT TRI ALA LAST D SI TH;Blitzcrank:AFT FONT BONE UNF I BIS CI;Brand:COMET MB TRA SCO D CS UH;Braum:AFT FONT BONE UNF I BIS CI;Briar:CONQ TRI ALA LAST D SI TH;Caitlyn:FF AL BLOOD CUT I MF BIS;Camille:GRASP DEM BONE OG P TRI HASTE;Cassiopeia:CONQ POM ALA LAST R SW REV;Chogath:GRASP DEM SW OG I MF CI;Corki:FS MF BIS CI S MB TRA;Darius:CONQ TRI HASTE LAST R SW REV;Diana:ELEC SI GM UH P TRI HASTE;Draven:LT POM BLOOD CUT D TOB TH;DrMundo:GRASP DEM SW REV I MF CI;Ekko:ELEC SI GM UH S MB TRA;Elise:DH SI GM UH S MB TRA;Evelynn:ELEC SI GM UH S MB TRA;Ezreal:FS MF BIS CI P POM ALA;Fiddlesticks:DH SI GM UH S MB TRA;Fiora:CONQ TRI HASTE LAST R SW REV;Fizz:ELEC CS GM UH S MB TRA;Galio:AFT FONT SW UNF S MB TRA;Gangplank:GRASP DEM SW REV I MF BIS;Garen:CONQ TRI HASTE LAST R SW REV;Gnar:GRASP DEM SW REV P TRI HASTE;Gragas:GRASP DEM SW REV I MF CI;Graves:FF TRI ALA LAST D SI TH;Gwen:CONQ TRI HASTE LAST R SW REV;Hecarim:CONQ TRI HASTE LAST D SI TH;Heimerdinger:COMET MB TRA SCO I MF BIS;Hwei:COMET MB TRA SCO I MF BIS;Illaoi:CONQ TRI HASTE LAST R SW REV;Irelia:CONQ TRI ALA LAST R SW REV;Ivern:GUARD FONT BONE REV I MF CI;Janna:AERY MB TRA SCO R FONT REV;JarvanIV:CONQ TRI HASTE LAST D SI TH;Jax:CONQ TRI ALA LAST R SW REV;Jayce:FS MF BIS CI S MB TRA;Jhin:FF AL BLOOD CUT I MF BIS;Jinx:LT POM BLOOD CUT D TOB TH;Kaisa:PTA POM BLOOD CUT D TOB TH;Kalista:LT POM ALA CUT R SW OG;Karma:AERY MB TRA SCO I BIS CI;Karthus:DH SI GM UH S MB TRA;Kassadin:FF POM ALA LAST R SW REV;Katarina:ELEC SI GM UH P TRI HASTE;Kayle:LT POM ALA LAST R SW REV;Kayn:CONQ TRI HASTE LAST D SI TH;Kennen:ELEC TOB GM UH S MB TRA;Khazix:ELEC SI GM UH P TRI HASTE;Kindred:PTA TRI ALA CDG D SI TH;Kled:CONQ TRI HASTE LAST R SW REV;KogMaw:LT POM ALA CUT R SW OG;KSante:GRASP DEM SW REV I MF CI;Leblanc:ELEC TOB GM UH S MB TRA;LeeSin:CONQ TRI HASTE LAST D SI TH;Leona:AFT FONT BONE UNF I BIS CI;Lillia:CONQ TRI ALA LAST S NIM WW;Lissandra:ELEC TOB GM UH S MB TRA;Locke:ELEC SI GM UH P TRI HASTE;Lucian:PTA POM ALA CUT D TOB TH;Lulu:AERY MB TRA SCO R FONT REV;Lux:COMET MB TRA SCO I MF BIS;Malphite:GRASP DEM SW REV I MF CI;Malzahar:COMET MB TRA SCO I MF BIS;Maokai:AFT FONT BONE UNF I BIS CI;MasterYi:LT TRI ALA LAST D SI TH;Mel:COMET MB TRA SCO I MF BIS;Milio:AERY MB TRA SCO R FONT REV;MissFortune:PTA POM BLOOD CUT D TOB TH;MonkeyKing:CONQ TRI HASTE LAST R SW REV;Mordekaiser:CONQ TRI HASTE LAST R SW REV;Morgana:COMET MB TRA SCO I BIS CI;Naafiri:ELEC SI GM UH P TRI HASTE;Nami:AERY MB TRA SCO R FONT REV;Nasus:FF TRI HASTE LAST R SW REV;Nautilus:AFT FONT BONE UNF I BIS CI;Neeko:ELEC TOB GM UH S MB TRA;Nidalee:DH SI GM UH S MB TRA;Nilah:CONQ TRI ALA LAST R SW REV;Nocturne:CONQ TRI ALA LAST D SI TH;Nunu:AFT FONT COND REV I MF CI;Olaf:CONQ TRI HASTE LAST R SW REV;Orianna:COMET MB TRA SCO I MF BIS;Ornn:GRASP DEM SW REV I MF CI;Pantheon:CONQ TRI HASTE LAST D SI TH;Poppy:AFT DEM BONE UNF I MF CI;Pyke:HOB SI DW RH I MF CI;Qiyana:ELEC SI GM UH P TRI HASTE;Quinn:PTA POM ALA CDG D SI TH;Rakan:GUARD FONT BONE REV I BIS CI;Rammus:AFT DEM COND UNF P TRI HASTE;RekSai:CONQ TRI ALA LAST D SI TH;Rell:AFT FONT BONE UNF I BIS CI;Renata:AERY MB TRA SCO R FONT REV;Renekton:CONQ TRI HASTE LAST R SW REV;Rengar:ELEC SI GM UH P TRI HASTE;Riven:CONQ TRI HASTE LAST R SW REV;Rumble:COMET MB TRA SCO R SW REV;Ryze:CONQ POM ALA LAST R SW REV;Samira:CONQ TRI BLOOD CUT D TOB TH;Sejuani:AFT FONT COND UNF I MF CI;Senna:FS MF BIS CI R FONT BONE;Seraphine:AERY MB TRA SCO R FONT REV;Sett:CONQ TRI HASTE LAST R SW REV;Shaco:HOB SI GM UH P TRI HASTE;Shen:GRASP DEM SW REV I MF CI;Shyvana:CONQ TRI ALA LAST D SI TH;Singed:GRASP DEM SW REV S CEL WW;Sion:GRASP DEM SW REV I MF CI;Sivir:LT POM BLOOD CUT D TOB TH;Skarner:GRASP DEM COND REV I MF CI;Smolder:FS MF BIS CI S MB TRA;Sona:AERY MB TRA SCO R FONT REV;Soraka:AERY MB TRA SCO R FONT REV;Swain:CONQ POM ALA LAST R SW REV;Sylas:CONQ TRI HASTE LAST R SW REV;Syndra:ELEC TOB GM UH S MB TRA;TahmKench:GRASP DEM SW REV I MF CI;Taliyah:COMET MB TRA SCO I MF BIS;Talon:ELEC SI GM UH P TRI HASTE;Taric:GUARD FONT BONE REV I BIS CI;Teemo:PTA POM ALA LAST R SW REV;Thresh:AFT FONT BONE UNF I BIS CI;Tristana:LT POM ALA CUT D TOB TH;Trundle:CONQ TRI ALA LAST R SW REV;Tryndamere:LT TRI ALA LAST R SW REV;TwistedFate:COMET MB TRA SCO I MF BIS;Twitch:LT POM BLOOD CUT D TOB TH;Udyr:CONQ TRI HASTE LAST R SW REV;Urgot:CONQ TRI HASTE LAST R SW REV;Varus:LT POM BLOOD CUT D TOB TH;Vayne:LT POM ALA CUT R SW OG;Veigar:COMET MB TRA SCO I MF BIS;Velkoz:COMET MB TRA SCO I MF BIS;Vex:ELEC TOB GM UH S MB TRA;Vi:CONQ TRI HASTE LAST D SI TH;Viego:CONQ TRI ALA LAST D SI TH;Viktor:COMET MB TRA SCO I MF BIS;Vladimir:CONQ TRI HASTE LAST R SW REV;Volibear:CONQ TRI HASTE LAST R SW REV;Warwick:CONQ TRI HASTE LAST R SW REV;Xayah:LT POM BLOOD CUT D TOB TH;Xerath:COMET MB TRA SCO I MF BIS;XinZhao:CONQ TRI ALA LAST D SI TH;Yasuo:LT TRI ALA LAST R SW REV;Yone:LT TRI ALA LAST R SW REV;Yorick:GRASP DEM SW REV P TRI HASTE;Yunara:LT POM BLOOD CUT D TOB TH;Yuumi:AERY MB TRA SCO R FONT REV;Zaahen:CONQ TRI HASTE LAST R SW REV;Zac:AFT DEM COND REV I MF CI;Zed:ELEC SI GM UH P TRI HASTE;Zeri:LT POM ALA CUT D TOB TH;Ziggs:FS MF BIS CI S MB TRA;Zilean:AERY MB TRA SCO R FONT REV;Zoe:ELEC TOB GM UH S MB TRA;Zyra:COMET MB TRA SCO D CS UH";
+const CPAGE=Object.fromEntries(CRP.split(";").map(x=>{const[id,s]=x.split(":");const c=s.split(" ");const k=c.slice(0,4).map(z=>RC[z]);const p=RUNES.findIndex(t=>t.s[0].includes(k[0]));
+ return[id,{key:"champ",p,k,s:TREE[c[4]],sk:[RC[c[5]],RC[c[6]]],why:KWHY[k[0]]||""}]}));
+
+function recFor(style){const c=BY[st.me];let key=style;
+ if(style=="T"&&c.t.includes("S"))key="TS";if(style=="M"&&c.t.includes("A"))key="MA";return{key,...RP[key]}}
+const P=(p,k,s,sk,why)=>({p,k,s,sk,why});
+function roleTemplate(style,role){const c=BY[st.me];let r=recFor(style);
+ const J={B:P(2,["Conqueror","Triumph","Legend: Haste","Last Stand"],0,["Sudden Impact","Treasure Hunter"],"Wins extended skirmishes and keeps you healthy between camps."),
+  C:P(2,["Lethal Tempo","Triumph","Legend: Alacrity","Last Stand"],0,["Sudden Impact","Treasure Hunter"],"Fast clears and strong extended fights."),
+  O:P(2,["Lethal Tempo","Triumph","Legend: Alacrity","Last Stand"],0,["Sudden Impact","Treasure Hunter"],"Fast clears and strong extended fights."),
+  L:P(0,["Electrocute","Sudden Impact","Grisly Mementos","Treasure Hunter"],2,["Triumph","Coup de Grace"],"Burst ganks and resets on takedowns."),
+  M:P(0,["Dark Harvest","Sudden Impact","Grisly Mementos","Ultimate Hunter"],4,["Manaflow Band","Transcendence"],"Stacking execute damage from ganks and fights."),
+  A:P(2,["Conqueror","Triumph","Legend: Haste","Last Stand"],4,["Manaflow Band","Transcendence"],"Drain-tank skirmishes in the jungle."),
+  T:P(3,["Aftershock","Demolish","Conditioning","Revitalize"],1,["Magical Footwear","Cosmic Insight"],"Tanky engages for ganks and team fights."),
+  E:P(3,["Guardian","Font of Life","Bone Plating","Revitalize"],1,["Magical Footwear","Cosmic Insight"],"Protects the teammates you gank with.")};
+ const SUP={E:P(4,["Summon Aery","Manaflow Band","Transcendence","Scorch"],3,["Font of Life","Revitalize"],"Boosts your shields and heals and pokes in lane."),
+  M:P(4,["Arcane Comet","Manaflow Band","Transcendence","Scorch"],3,["Font of Life","Revitalize"],"Poke-heavy support lane with some extra durability."),
+  T:P(3,["Aftershock","Font of Life","Bone Plating","Unflinching"],1,["Biscuit Delivery","Cosmic Insight"],"Turns your engage into a tanky window for your team."),
+  L:P(0,["Hail of Blades","Sudden Impact","Deep Ward","Relentless Hunter"],1,["Magical Footwear","Cosmic Insight"],"Fast burst and roaming from support."),
+  B:P(3,["Aftershock","Font of Life","Bone Plating","Unflinching"],1,["Biscuit Delivery","Cosmic Insight"],"Survives your all-in so your carry can follow up."),
+  C:P(1,["First Strike","Magical Footwear","Biscuit Delivery","Cosmic Insight"],3,["Font of Life","Bone Plating"],"Gold and poke from a ranged support."),
+  O:P(1,["First Strike","Magical Footwear","Biscuit Delivery","Cosmic Insight"],3,["Font of Life","Bone Plating"],"Gold and poke from a ranged support.")};
+ if(role=="J")r={...r,...(J[style=="MA"?"M":style]||{})};
+ else if(role=="S")r={...r,...(SUP[style]||{})};
+ else if(role=="T"&&r.p!=3&&!(style=="T"))r={...r,s:3,sk:["Second Wind","Revitalize"]};
+ if(r.s==r.p)r={...r,s:1,sk:["Magical Footwear","Cosmic Insight"]};
+ return r}
+function pageFor(style){const c=BY[st.me];const main=mainRole(c);
+ if(style==styleFor(c,main)&&st.role==main&&CPAGE[c.id])return CPAGE[c.id];
+ return roleTemplate(style,st.role)}
+function setRunes(r){st.pt=r.p;st.pk=[...r.k];st.stree=r.s;st.sk=r.sk.map(n=>({r:RUNES[r.s].s.findIndex(row=>row.includes(n)),n}))}
+function autoRunes(){if(st.me&&!st.runesCustom)setRunes(pageFor(st.styles[0]))}
+function applyRec(r,custom){setRunes(r);st.runesCustom=!!custom;st.rtab="mine";st.feat=null;render()}
+function runeMine(){const T=RUNES[st.pt],S2=RUNES[st.stree];
+ const opt=(v,l,sel,dis)=>`<option value="${esc(v)}"${sel?" selected":""}${dis?" disabled":""}>${esc(l)}</option>`;
+ const sel=(id,label,opts,cls="")=>`<label class="rs${cls}"><span>${label}</span><select data-rs="${id}">${opts}</select></label>`;
+ const slot=r=>opt("","Choose…",!st.pk[r])+T.s[r].map(n=>opt(n,n,st.pk[r]==n)).join("");
+ const sec=i=>{const mine=st.sk[i],other=st.sk[1-i];return opt("","Choose…",!mine)+S2.s.slice(1).map((row,r)=>`<optgroup label="Row ${r+1}">${row.map(n=>opt(n,n,mine&&mine.n==n,other&&other.r==r+1)).join("")}</optgroup>`).join("")};
+ return`<div class="rstat">${!st.me?"":st.runesCustom?`Custom runes <button class="lnk" data-resetrunes>Reset to recommended</button>`:"Matches the recommended page. Change any rune to customize."}</div><div class="rgrid">
+ ${sel("pt","Primary tree",RUNES.map((t,i)=>opt(i,t.n,i==st.pt)).join(""))}
+ ${sel("k0","Keystone",slot(0)," ks")}
+ ${sel("k1","Rune 1",slot(1))}${sel("k2","Rune 2",slot(2))}${sel("k3","Rune 3",slot(3))}
+ ${sel("st","Secondary tree",RUNES.map((t,i)=>i==st.pt?"":opt(i,t.n,i==st.stree)).join(""))}
+ ${sel("s0","Secondary 1",sec(0))}${sel("s1","Secondary 2",sec(1))}
+ </div>`}
+function runeRec(){if(!st.me)return'<div class="mut" style="padding:8px 0">Pick your champion in step 1 to see recommended runes.</div>';
+ const c=BY[st.me];const opts=st.styles;const cur=opts.includes(st.rstyle)?st.rstyle:opts[0];const r=pageFor(cur);
+ const isChamp=r===CPAGE[c.id];
+ const rows=names=>names.map(n=>`<li>${esc(n)}</li>`).join("");
+ const note=isChamp?`A typical ${POS[st.role]} page for ${esc(c.name)} from general game knowledge, not live win-rate stats.`:`Built for ${esc(c.name)} as ${PROF[cur]} in ${POS[st.role]}, from general game knowledge, not live win-rate stats.`;
+ return`<div class="mut" style="margin-bottom:8px">${esc(c.name)} · ${POS[st.role]} · ${PROF[cur]}</div>
+ ${opts.length>1?`<div class="chips" style="margin-bottom:10px">${opts.map(s=>`<button class="chip${s==cur?" on":""}" data-rstyle="${s}">${PROF[s]}</button>`).join("")}</div>`:""}
+ <div class="recp"><div class="rk"><small>Keystone</small><b>${esc(r.k[0])}</b></div>
+ <div class="rt"><div><small>${esc(RUNES[r.p].n)}</small><ul>${rows(r.k.slice(1))}</ul></div><div><small>${esc(RUNES[r.s].n)}</small><ul>${rows(r.sk)}</ul></div></div>
+ ${r.why?`<p class="rwhy">${esc(r.why)}</p>`:'<div style="height:12px"></div>'}
+ <button class="usebtn" data-apply="${cur}">Use these runes</button>
+ <div class="mut" style="font-size:12.5px;margin-top:8px">${note}</div></div>`}
+function runePanel(){const tab=st.rtab=="rec"?"rec":"mine";
+ $("pRunes").innerHTML=`<div class="ph ban"><span class="bt"><span class="num">2</span><span>Select runes</span></span></div>
+ <div class="seg" role="tablist"><button role="tab" data-rtab="mine" aria-selected="${tab=="mine"}" class="${tab=="mine"?"on":""}">My runes</button><button role="tab" data-rtab="rec" aria-selected="${tab=="rec"}" class="${tab=="rec"?"on":""}">Recommended</button></div>
+ ${tab=="rec"?runeRec():runeMine()}`}
+function autoThreats(){const set=new Set();st.en.forEach(id=>traits(BY[id]).forEach(t=>set.add(t=="Mixed damage"?"Magic damage":t)));
+ st.en.forEach(id=>{if(dmg(BY[id])=="MIX")set.add("Physical damage")});set.delete("Suppression");set.delete("Slows");return set}
+function threatPanel(){
+ if(st.mode=="N"){$("pThreat").innerHTML=`<div class="ph ban"><span class="bt"><span class="num">3</span><span>What do you need?</span></span><small>Pick anything. Items outside your style still show.</small></div>
+  <div class="chips">${Object.entries(NEED).map(([k,v])=>`<button class="chip${st.needs.includes(k)?" on":""}" data-k="${k}">${v}</button>`).join("")}</div>`;return}
+ const auto=autoThreats();const lane=st.en[0]&&BY[st.en[0]];
+ $("pThreat").innerHTML=`<div class="ph ban"><span class="bt"><span class="num">3</span><span>Select matchup / threats</span></span><small>Lane opponent first, then up to 4 more.</small></div>
+ <div class="champ">${lane?cImg(lane,"port"):""}<button class="pick vs" data-open="en"${st.en.length>=5?" disabled":""}><span>${lane?esc(lane.name):"Add opponent…"}</span></button></div>
+ ${st.en.length?`<div class="foes">${st.en.map((id,i)=>{const c=BY[id];return`<span class="foe${i==0?" lane":""}"><button class="fn" data-lane="${id}" title="${i?"Make "+esc(c.name)+" your lane opponent":esc(c.name)+" is your lane opponent"}">${cImg(c)}<span>${esc(c.name)}</span>${i==0?'<span class="lt">Lane</span>':""}</button><button class="x" data-x="${id}" aria-label="Remove ${esc(c.name)}">×</button></span>`}).join("")}${st.en.length<5?'<button class="foe-add" data-open="en">+ Add enemy</button>':""}</div>`:""}
+ <div class="lbl">Threats <span style="font-weight:400">· detected ones are checked; tap to add or remove</span></div>
+ <div class="chips">${THREAT.map(([t])=>{const a=auto.has(t),on=(a&&!st.off.includes(t))||st.extra.includes(t);return`<button class="chip${on?" on":""}" data-th="${esc(t)}">${t}</button>`}).join("")}</div>`}
+
+// scoring
+function matchNeeds(){const w={},src={};const add=(k,v,who)=>{w[k]=(w[k]||0)+v;(src[k]=src[k]||new Set).add(who)};
+ const off=new Set(st.off);
+ st.en.forEach((id,i)=>{const c=BY[id];const m=i==0?2:1;const tank=c.t[0]=="T"?.5:1;const d=dmg(c);
+  if(!off.has("Magic damage")&&(d=="AP"||d=="MIX"))add("mr",(d=="AP"?1.6:.9)*m*tank,c.name);
+  if(!off.has("Physical damage")&&(d=="AD"||d=="MIX"))add("ar",(d=="AD"?1.6:.9)*m*tank,c.name);
+  if(!off.has("Healing")&&HEAL.has(id))add("ah",1.6*m,c.name);if(!off.has("Shields")&&SHIELD.has(id))add("ash",.8*m,c.name);
+  if(!off.has("Heavy CC")&&CC.has(id))add("ten",1*m,c.name);if(SUP.has(id))add("cle",1.5*m,c.name);
+  if(!off.has("Auto attacks")&&(c.t[0]=="K"||AA.has(id))){add("aaa",1*m,c.name);add("acrit",.7*m,c.name)}
+  if(!off.has("Burst")&&c.t.includes("A")){add("stas",1.1*m,c.name);add("hp",.5*m,c.name)}
+  if(!off.has("Tanky")&&(c.t[0]=="T"||c.def>=8)){add("atank",1.3*m,c.name);if(d!="AP")add("apen",.8*m,c.name);if(d!="AD")add("mpen",.8*m,c.name)}
+  if(TRUE.has(id))add("hp",.7*m,c.name);
+  if(!off.has("Poke")&&POKE.has(id)){add("sus",.8*m,c.name);add("hp",.4*m,c.name)}if(SLOW.has(id))add("ms",.8*m,c.name)});
+ const lane=st.en[0]?BY[st.en[0]].name:"your pick";
+ st.extra.forEach(t=>{const e=THREAT.find(x=>x[0]==t);if(e)Object.entries(e[1]).forEach(([k,v])=>add(k,v,lane+" ("+t.toLowerCase()+")"))});
+ return{w,src}}
+const ADJ={C:"O",O:"C",L:"B",B:"T",T:"B",M:"A",A:"M",E:"M"};
+function fitOf(it){const s=st.styles;if(it.f=="b"||s.some(x=>it.p.includes(x)))return 1;if(s.some(x=>[...ADJ[x]].some(y=>it.p.includes(y))&&("MAE".includes(x)?/\d+ AP/.test(it.st):"CLOB".includes(x)?/\d+ AD/.test(it.st):true)))return .8;return 0}
+function compute(){if(!st.me)return null;let w,src=null;
+ if(st.mode=="M"){if(!st.en.length&&!st.extra.length)return{empty:"Add your lane opponent in step 3 to get matchup items."};const r=matchNeeds();w=r.w;src=r.src}
+ else{if(!st.needs.length)return{empty:"Pick one or more needs in step 3."};w=Object.fromEntries(st.needs.map(k=>[k,1]))}
+ const sc=it=>Object.entries(it.tg).reduce((a,[k,v])=>a+(w[k]||0)*v,0)*fitOf(it);
+ const all=IT.map(it=>({it,s:sc(it)})).filter(x=>x.s>0);
+ const boots=all.filter(x=>x.it.f=="b").sort((a,b)=>b.s-a.s);
+ const items=all.filter(x=>x.it.f!="b").sort((a,b)=>b.s-a.s||a.it.g-b.it.g);
+ const boot=boots[0]||{it:IT.find(x=>x.n==DEFAULTBOOT[st.styles[0]]),s:0};
+ const early=items.filter(x=>x.it.f=="e").slice(0,2),main=items.filter(x=>x.it.f!="e");
+ const hits=it=>Object.entries(it.tg).filter(([k])=>w[k]).sort((a,b)=>w[b[0]]*b[1]-w[a[0]]*a[1]).map(([k])=>k);
+ return{w,src,boot,main,early,hits}}
+
+function featPanel(R){const me=BY[st.me];
+ const pool=[...R.main.slice(0,9),R.boot,...R.early];const x=pool.find(p=>p.it.n==st.feat)||R.main[0]||R.boot;const it=x.it;const f=fitOf(it);const hs=R.hits(it);
+ const lines=hs.slice(0,4).map(k=>`${NEED[k]}${R.src&&R.src[k]?" vs "+[...R.src[k]].slice(0,3).join(", "):""}`);
+ if(f<1)lines.push(f==.8?"Not a usual pick for your style, but uses the same kind of stats":"Outside your build style: you trade some of your normal stats for this");
+ if(!lines.length)lines.push("Solid default boots for your build style");
+ const label=it.n==R.main[0]?.it.n?"Top pick":it.f=="b"?"Boots":it.f=="e"?"Early component":"Pick";
+ $("pFeat").innerHTML=`<div class="ph ban"><span class="bt">${SV.box}<span>${label} for ${esc(me.name)}</span></span></div>
+ <div class="feat">${iImg(it,"big")}
+ <div><h2>${esc(it.n)}${f<1?`<span class="badge">${f==.8?"Off-meta":"Off-build"}</span>`:""}</h2>
+ <div class="pills">${hs.slice(0,3).map(k=>`<span class="pill">${SHORT[k]}</span>`).join("")}<span class="pill cost">${it.g.toLocaleString()} g</span></div>
+ <div class="mut" style="font-size:15px">${esc(it.st)}</div><p style="margin:6px 0 0">${esc(it.note)}</p></div>
+ <div class="why"><h3>Why this item?</h3><ul>${lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></div></div>`}
+function tile(x,tag){const it=x.it;const k=tag||(x.hits&&x.hits[0]);return`<button class="tl${it.n==st.featName?" on":""}" data-f="${esc(it.n)}" title="${esc(it.n)}">${iImg(it)}<b>${esc(it.n)}</b>${k?`<i>${esc(k)}</i>`:""}</button>`}
+function buildPanels(R){const lab=x=>{const h=R.hits(x.it);return h.length?SHORT[h[0]]:""};
+ const core=[R.boot,...R.main.slice(0,5)];
+ $("pBuild").innerHTML=`<div class="ph ban"><span class="bt">${SV.layers}<span>Recommended build</span></span></div>
+ <div class="tiles">${core.map((x,i)=>tile(x,i==0?"Boots":(i==1?"Core":lab(x)))).join("")||'<div class="mut">No items for this build style match yet.</div>'}</div>`;
+ const alt=[...R.main.slice(5,9),...R.early];
+ $("pAlt").innerHTML=`<div class="ph ban"><span class="bt">${SV.swap}<span>Alternative options</span></span></div>
+ <div class="tiles">${alt.map(x=>tile(x,x.it.f=="e"?"Early":lab(x))).join("")||'<div class="mut">Nothing else stands out.</div>'}<button class="fullbtn" id="fullBtn" aria-expanded="${st.full}">${st.full?"Hide details":"Full build →"}</button></div>`}
+function insightPanel(R){const have=runeSet();const tips=[];
+ if(have.has("Magical Footwear"))tips.push("You have Magical Footwear: free boots at 12 minutes, so skip buying boots early.");
+ const ahE=R.early.find(x=>x.it.tg.ah);if((R.w.ah||0)>0&&ahE)tips.push(`Anti-heal matters here. Buy ${ahE.it.n} early instead of waiting for the full item.`);
+ const sug=(k,n,why)=>{if((R.w[k]||0)>=1.5&&!have.has(n))tips.push(`Rune tip: ${n} ${why}`)};
+ if(st.mode=="M"){sug("stas","Bone Plating","helps survive burst combos.");sug("ten","Unflinching","adds tenacity and slow resist vs heavy CC.");sug("sus","Second Wind","helps you stay healthy vs poke.");sug("atank","Cut Down","adds damage vs high-health targets.")}
+ let left="";
+ if(st.mode=="M"){const mx=Math.max(...Object.values(R.w));
+  left=`<div class="bars">${Object.entries(R.w).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>`<div class="bar"><span>${NEED[k]}</span><i style="width:${Math.round(v/mx*100)}%"></i><span>${esc([...R.src[k]].slice(0,2).join(", "))}</span></div>`).join("")}</div>`}
+ else left=`<p style="margin:0">Showing items for <b>${st.needs.map(k=>NEED[k]).join(", ")}</b> as ${esc(st.styles.map(x=>PROF[x]).join(" + "))}. Tap any icon to see why it made the list.</p>`;
+ $("pIns").innerHTML=`<div class="ph ban"><span class="bt">${SV.eye}<span>${st.mode=="M"?"What this team asks for":"Your picks"}</span></span></div>
+ <div class="ins"><div>${left}</div><div>${tips.length?tips.slice(0,4).map(t=>`<div class="tip">${esc(t)}</div>`).join(""):'<div class="mut">No extra tips for this setup.</div>'}</div></div>`}
+function fullPanel(R){const p=$("pFull");p.hidden=!st.full;if(!st.full)return;
+ const sec=(t,arr)=>arr.length?`<div class="lbl">${t}</div>`+arr.map(x=>{const it=x.it,f=fitOf(it);return`<div class="row">${iImg(it)}<div><h4>${esc(it.n)}${f<1?`<span class="badge">${f==.8?"Off-meta":"Off-build"}</span>`:""}</h4><div class="mut">${esc(it.st)} · ${esc(it.note)}</div><div class="mut">${R.hits(it).map(k=>NEED[k]).join(" · ")}</div></div><span class="cost">${it.g.toLocaleString()} g</span></div>`}).join(""):"";
+ p.innerHTML=`<div class="ph ban"><span class="bt">${SV.list}<span>Full build details</span></span></div>${sec("Boots",[R.boot])}${sec("Ranked items",R.main.slice(0,12))}${sec("Early components",R.early)}`}
+
+function render(){
+ if(st.me&&!st.role)st.role=mainRole(BY[st.me]);autoRunes();
+ champPanel();runePanel();threatPanel();
+ $("tM").classList.toggle("on",st.mode=="M");$("tN").classList.toggle("on",st.mode=="N");
+ $("tM").setAttribute("aria-selected",st.mode=="M");$("tN").setAttribute("aria-selected",st.mode=="N");
+ const R=compute();const show=R&&!R.empty;
+ ["pFeat","pBuild","pAlt","pIns"].forEach(id=>$(id).hidden=!show);$("pBuild").parentElement.hidden=!show;
+ if(!show){$("pFull").hidden=true;$("pFeat").hidden=false;$("pFeat").innerHTML=`<div class="empty">${R?R.empty:"Pick your champion in step 1 to start."}</div>`;save();return}
+ const pool=[...R.main.slice(0,9),R.boot,...R.early];st.featName=(pool.find(p=>p.it.n==st.feat)||R.main[0]||R.boot).it.n;
+ featPanel(R);buildPanels(R);insightPanel(R);fullPanel(R);save()}
+
+// events (delegated)
+document.addEventListener("click",e=>{const t=e.target;let b;
+ if(b=t.closest("button[data-role]")){if(!st.me)return;st.role=b.dataset.role;st.styles=[styleFor(BY[st.me],st.role)];st.rstyle=null;st.feat=null;return render()}
+ if(b=t.closest("button[data-resetrunes]")){st.runesCustom=false;return render()}
+ if(b=t.closest("button[data-rtab]")){st.rtab=b.dataset.rtab;return render()}
+ if(b=t.closest("button[data-rstyle]")){st.rstyle=b.dataset.rstyle;return render()}
+ if(b=t.closest("button[data-apply]")){const k=b.dataset.apply;return applyRec(pageFor(k),k!=st.styles[0])}
+ if(b=t.closest("[data-open]")){if(b.disabled)return;if(popFor==b.dataset.open){closePop();return}openPop(b,b.dataset.open);return}
+ if(b=t.closest("button[data-p]")){if(!st.me)return;const k=b.dataset.p;if(st.styles.includes(k)){if(st.styles.length>1)st.styles=st.styles.filter(x=>x!=k)}else st.styles=[...st.styles,k];return render()}
+ if(b=t.closest("button[data-add]")){if(!st.styles.includes(b.dataset.add))st.styles.push(b.dataset.add);return render()}
+ if(b=t.closest("button[data-t]")){const v=+b.dataset.t;if(v==st.pt)return;st.pt=v;st.pk=[null,null,null,null];if(st.stree==v){st.stree=(v+1)%5;st.sk=[]}return render()}
+ if(b=t.closest("button[data-st]")){st.stree=+b.dataset.st;st.sk=[];return render()}
+ if(b=t.closest("button[data-r]")){const r=+b.dataset.r;st.pk[r]=st.pk[r]==b.dataset.n?null:b.dataset.n;return render()}
+ if(b=t.closest("button[data-sr]")){const r=+b.dataset.sr,n=b.dataset.n;if(st.sk.some(x=>x.n==n))st.sk=st.sk.filter(x=>x.n!=n);else{st.sk=st.sk.filter(x=>x.r!=r);st.sk.push({r,n});if(st.sk.length>2)st.sk.shift()}return render()}
+ if(b=t.closest("button[data-k]")){const k=b.dataset.k;st.needs=st.needs.includes(k)?st.needs.filter(x=>x!=k):[...st.needs,k];st.feat=null;return render()}
+ if(b=t.closest("button[data-th]")){const th=b.dataset.th,a=autoThreats().has(th);const on=(a&&!st.off.includes(th))||st.extra.includes(th);
+  st.extra=st.extra.filter(x=>x!=th);st.off=st.off.filter(x=>x!=th);
+  if(on){if(a)st.off.push(th)}else if(!a)st.extra.push(th);st.feat=null;return render()}
+ if(b=t.closest("button[data-x]")){st.en=st.en.filter(x=>x!=b.dataset.x);st.feat=null;return render()}
+ if(b=t.closest("button[data-lane]")){const id=b.dataset.lane;st.en=[id,...st.en.filter(x=>x!=id)];return render()}
+ if(b=t.closest("button[data-f]")){st.feat=b.dataset.f;render();$("pFeat").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});return}
+ if(t.closest("#fullBtn")){st.full=!st.full;render();if(st.full)$("pFull").scrollIntoView({block:"nearest"});return}
+});
+document.addEventListener("change",e=>{const s=e.target.closest("select[data-rs]");if(!s)return;const k=s.dataset.rs,v=s.value;
+ if(k=="pt"){const n=+v;st.pt=n;st.pk=[null,null,null,null];if(st.stree==n){st.stree=(n+1)%5;st.sk=[]}}
+ else if(k=="st"){st.stree=+v;st.sk=[]}
+ else if(k[0]=="k"){st.pk[+k[1]]=v||null}
+ else{const i=+k[1];const row=RUNES[st.stree].s.findIndex(r=>r.includes(v));const sk=[st.sk[0]||null,st.sk[1]||null];sk[i]=v?{r:row,n:v}:null;st.sk=sk.filter(Boolean);if(!v&&i==0&&sk[1])st.sk=[sk[1]]}
+ st.runesCustom=true;st.feat=null;render()});
+$("tM").onclick=()=>{st.mode="M";st.feat=null;closePop();render()};$("tN").onclick=()=>{st.mode="N";st.feat=null;closePop();render()};
+
+// themes
+const SKINS=[["classic","Default (League)","#0A1428 #C79B3B #5383E8"],["popstars","K/DA Popstars","#1b0e2c #f58bd6 #c9a6ff"],["allout","K/DA All Out","#e5f3ee #c9d2f5 #b9bafa"],["heartsteel","Heartsteel","#0a0c16 #2ee8e0 #ff3e9e"],["truedamage","True Damage","#0e0f13 #e8203a #f5e014"]];
+let skin="classic";try{skin=localStorage.getItem("cbSkin")||"classic"}catch(e){}
+const SKIN_ICON={
+classic:'<svg class="ti" viewBox="0 0 24 24" fill="none" stroke="#C79B3B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5 19.5 5.8V12c0 4.6-3.1 7.8-7.5 9.5C7.6 19.8 4.5 16.6 4.5 12V5.8z"/><path d="M12 7v9M9 10.5h6"/></svg>',
+popstars:'<svg class="ti" viewBox="0 0 24 24" fill="none" stroke="#f58bd6" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5c.8 4.8 2.3 7 8.5 9.5-6.2 2.5-7.7 4.7-8.5 9.5-.8-4.8-2.3-7-8.5-9.5 6.2-2.5 7.7-4.7 8.5-9.5z"/><path d="M19.5 2.8c.2 1.2.6 1.7 1.8 2.2-1.2.5-1.6 1-1.8 2.2-.2-1.2-.6-1.7-1.8-2.2 1.2-.5 1.6-1 1.8-2.2z" stroke="#c9a6ff"/></svg>',
+allout:'<svg class="ti" viewBox="0 0 24 24" fill="none" stroke="#a5c3e9" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11L21 9l-9 12L3 9z"/><path d="M3 9h18M9.5 3.5 8 9l4 12 4-12-1.5-5.5" stroke="#b9bafa"/></svg>',
+heartsteel:'<svg class="ti" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-8-4.9-8-10.6A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 8 2.6c0 5.7-8 10.6-8 10.6z" stroke="#ff3e9e"/><path d="M5.5 12.5h3l1.3-2.6 2.2 5 1.7-3.6 1 1.2h3.8" stroke="#2ee8e0"/></svg>',
+truedamage:'<svg class="ti" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17.5 5.5 7.5l4.2 4.6L12 4.5l2.3 7.6 4.2-4.6 1.5 10z" stroke="#f5e014"/><path d="M4 20.5h16" stroke="#e8203a" stroke-width="2"/></svg>'};
+const swatch=c=>`<span class="sw">${c.split(" ").map(x=>`<b style="background:${x}"></b>`).join("")}</span>`;
+function setSkin(k){if(!SKINS.some(x=>x[0]==k))k="classic";skin=k;document.documentElement.dataset.skin=k;try{localStorage.setItem("cbSkin",k)}catch(e){}
+ const cur=SKINS.find(x=>x[0]==k);$("thBtn").innerHTML=SKIN_ICON[cur[0]]+esc(cur[1]);
+ $("thMenu").innerHTML=SKINS.map(([id,n,c])=>`<button role="option" data-s="${id}" aria-selected="${id==k}">${SKIN_ICON[id]}${n}</button>`).join("")}
+const thOpen=o=>{$("thMenu").hidden=!o;$("thBtn").setAttribute("aria-expanded",o);if(o)($("thMenu").querySelector("[aria-selected=true]")||$("thMenu").firstChild).focus()};
+$("thBtn").addEventListener("click",()=>thOpen($("thMenu").hidden));
+$("thMenu").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(b){setSkin(b.dataset.s);thOpen(false);$("thBtn").focus()}});
+$("thMenu").addEventListener("keydown",e=>{const bs=[...$("thMenu").querySelectorAll("button")];const i=bs.indexOf(document.activeElement);
+ if(e.key=="ArrowDown"){e.preventDefault();bs[(i+1)%bs.length].focus()}if(e.key=="ArrowUp"){e.preventDefault();bs[(i-1+bs.length)%bs.length].focus()}if(e.key=="Escape"){thOpen(false);$("thBtn").focus()}});
+document.addEventListener("click",e=>{if(!$("theme").contains(e.target))thOpen(false)});
+setSkin(skin);
+render();
+}
+</script>
+</body>
+</html>
