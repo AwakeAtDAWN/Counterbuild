@@ -11,7 +11,7 @@ It's one self-contained file (`index.html`) written in plain HTML, CSS and JavaS
 - **Matchup mode:** add your lane opponent and up to 4 more enemies. The app detects threats (magic or physical damage, healing, shields, heavy CC, burst, tanks, auto-attackers, poke), and you can turn each one on or off.
 - **"What I need" mode:** pick needs directly, such as magic resist, anti-heal, armor pen or AP damage.
 - **Results:** a top pick with a "Why this item?" list, a recommended build (boots + core), alternative options including cheap early anti-heal components, a team-threat breakdown with rune tips, and a full detail list.
-- **Themes:** Default (League), K/DA Popstars, K/DA All Out, Heartsteel and True Damage. The browser remembers your last theme and setup.
+- **Themes:** Default (League), K/DA Popstars, K/DA All Out, Heartsteel and True Damage, each with its own background image (in `bg/`) and icon. The browser remembers your last theme and setup.
 
 ## How recommendations work
 
@@ -22,8 +22,15 @@ It's one self-contained file (`index.html`) written in plain HTML, CSS and JavaS
 ## Data
 
 - Champion list, rune names and item stats come from Riot Data Dragon, **patch 16.23.1**, built into the file. A new patch won't update it automatically.
-- Rune pages and champion positions come from general game knowledge, not live win-rate stats.
+- **OP.GG snapshot (patch 16.23):** for every champion's main role, the most popular core build, boots, situational items and rune page, with their pick and win rates. The app blends these with its matchup logic. It's a one-time snapshot, not live. 20 champions whose OP.GG rune page didn't read correctly fall back to a hand-written page.
+- Positions for other roles and the hand-written rune pages come from general game knowledge, not live win-rate stats.
 - The traits for the newest champions (Locke, Yunara, Zaahen) are rough guesses based only on their class.
+
+## Files
+
+- `index.html`: the whole app.
+- `bg/`: one background image per theme. Keep this folder next to `index.html`.
+- `img/`: optional champion, item and rune pictures (see below).
 
 ## Pictures (optional)
 
